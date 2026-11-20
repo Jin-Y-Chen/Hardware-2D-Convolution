@@ -55,10 +55,10 @@ module Conv #(
         .W_read_addr(W_read_addr),
         .input_valid(input_valid),
         .memory_fetched(memory_fetched),
-        .y_valid(y_valid)//test edits 
+        .y_valid(y_valid)
     );
 
-    always_ff @(posedge clk) begin //
+    always_ff @(posedge clk) begin 
         if (reset) begin
             init_acc1 <= 0;
             input_valid1 <= 0;
