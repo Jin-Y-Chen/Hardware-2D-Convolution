@@ -3,6 +3,6 @@
 `define RVAL 16
 `define CVAL 17
 `define KVAL 9
-`define TVPR 0
-`define TRPR 0
+`define TVPR 1
+`define TRPR 1
 `define STAGEVAL 3

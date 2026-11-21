@@ -29,7 +29,7 @@
             Inclusivity and Diversity" (Refer to article 000036315 at
                         https://solvnetplus.synopsys.com)
 Initializing...
-Current time:       Mon Nov 16 03:28:07 2026
+Current time:       Fri Nov 20 03:29:02 2026
 Hostname:           lab40.ece.stonybrook.edu
 CPU Model:          13th Gen Intel(R) Core(TM) i7-13700
 CPU Details:        Cores = 24 : Sockets = 1 : Cache Size = 30720 KB : Freq = 2.10 GHz
@@ -38,10 +38,10 @@ RAM:                 30 GB (Free  17 GB)
 Swap:                15 GB (Free  15 GB)
 Work Filesystem:    /home/home5 mounted to lehmsrv0:/export/home5
 Tmp Filesystem:     / mounted to /dev/mapper/rhel-root
-Work Disk:          3734 GB (Free 579 GB)
+Work Disk:          3735 GB (Free 571 GB)
 Tmp Disk:           786 GB (Free  71 GB)
 
-CPU Load: 2%, Ram Free: 17 GB, Swap Free: 15 GB, Work Disk Free: 579 GB, Tmp Disk Free: 71 GB
+CPU Load: 0%, Ram Free: 17 GB, Swap Free: 15 GB, Work Disk Free: 571 GB, Tmp Disk Free: 71 GB
 ##############################################
 # Setup: vsyn <top> fills these for the current top.
 # SRC_FILE paths are relative to syn/.
@@ -66,9 +66,9 @@ set search_path [concat ../rtl ../rtl/part1 . $search_path]
 ../rtl ../rtl/part1 . . ./usrlibs ./lib_code /usr/local/synopsys/syn/libraries/syn /home/home4/pmilder/ese507/synthesis/lib
 file mkdir work_synth
 date
-Mon Nov 16 03:28:07 2026
+Fri Nov 20 03:29:02 2026
 pid
-256375
+516744
 pwd
 /home/home5/jinchen/ese507/project/syn
 getenv USER
@@ -88,6 +88,8 @@ Compiling source file ../sim/part3/params.sv
 Compiling source file ../rtl/part3/fifo_out.sv
 Compiling source file ../rtl/part2/input_mems.sv
 Compiling source file ../rtl/part1/mac_pipe.sv
+Opening include file ../rtl/part1/../../sim/part1/params.sv
+Warning:  ../rtl/part1/../../sim/part1/params.sv:8: The package params has already been analyzed. It is being replaced. (VER-26)
 Compiling source file ../rtl/part3/control.sv
 Compiling source file ../rtl/part3/Conv.sv
 Opening include file ../rtl/part1/../../sim/part3/params.sv
@@ -105,19 +107,35 @@ Running PRESTO HDLC
 Warning:  ../rtl/part3/Conv.sv:13: signed to unsigned conversion occurs. (VER-318)
 
 Inferred memory devices in process
-	in routine Conv line 85 in file
+	in routine Conv line 67 in file
 		'../rtl/part3/Conv.sv'.
 ================================================================================
 |    Register Name     |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
 ================================================================================
 | compute_finished_reg | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
-|   input_valid1_reg   | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
 |    init_acc1_reg     | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
-|    init_acc2_reg     | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
+|   input_valid1_reg   | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
 |     y_valid1_reg     | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
-|     y_valid2_reg     | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
-|     y_valid3_reg     | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
 ================================================================================
+
+Inferred memory devices in process
+	in routine Conv line 131 in file
+		'../rtl/part3/Conv.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|    y_valid2_reg     | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
+|    init_acc2_reg    | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine Conv line 155 in file
+		'../rtl/part3/Conv.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|    y_valid3_reg     | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
+===============================================================================
 Presto compilation completed successfully. (Conv)
 Elaborated 1 design.
 Current design is now 'Conv'.
@@ -134,7 +152,7 @@ Statistics for case statements in always block at line 115 in file
 ===============================================
 
 Inferred memory devices in process
-	in routine control_WIDTH24_R16_C17_K9 line 62 in file
+	in routine control_WIDTH24_R16_C17_K9 line 61 in file
 		'../rtl/part3/control.sv'.
 ===============================================================================
 |    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
@@ -143,7 +161,7 @@ Inferred memory devices in process
 ===============================================================================
 
 Inferred memory devices in process
-	in routine control_WIDTH24_R16_C17_K9 line 69 in file
+	in routine control_WIDTH24_R16_C17_K9 line 68 in file
 		'../rtl/part3/control.sv'.
 ================================================================================
 |    Register Name     |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
@@ -281,7 +299,7 @@ Information: Building the design 'pre_accum_ff' instantiated from design 'mac_pi
 	the parameters "WIDTH=24,ACCW=54". (HDL-193)
 
 Inferred memory devices in process
-	in routine pre_accum_ff_WIDTH24_ACCW54 line 17 in file
+	in routine pre_accum_ff_WIDTH24_ACCW54 line 19 in file
 		'../rtl/part1/mac_pipe.sv'.
 ===============================================================================
 |    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
@@ -295,7 +313,7 @@ Information: Building the design 'accum_post_ff' instantiated from design 'mac_p
 	the parameters "WIDTH=24,ACCW=54". (HDL-193)
 
 Inferred memory devices in process
-	in routine accum_post_ff_WIDTH24_ACCW54 line 47 in file
+	in routine accum_post_ff_WIDTH24_ACCW54 line 49 in file
 		'../rtl/part1/mac_pipe.sv'.
 ===============================================================================
 |    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
@@ -304,7 +322,7 @@ Inferred memory devices in process
 ===============================================================================
 
 Inferred memory devices in process
-	in routine accum_post_ff_WIDTH24_ACCW54 line 57 in file
+	in routine accum_post_ff_WIDTH24_ACCW54 line 59 in file
 		'../rtl/part1/mac_pipe.sv'.
 ===============================================================================
 |    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
@@ -345,7 +363,7 @@ set_max_area 0
 ###### RUN #####
 compile_ultra
 Information: Performing leakage power optimization. (PWR-850)
-CPU Load: 2%, Ram Free: 17 GB, Swap Free: 15 GB, Work Disk Free: 579 GB, Tmp Disk Free: 71 GB
+CPU Load: 0%, Ram Free: 17 GB, Swap Free: 15 GB, Work Disk Free: 571 GB, Tmp Disk Free: 71 GB
 Alib files are up-to-date.
 Information: Evaluating DesignWare library utilization. (UISN-27)
 
@@ -365,7 +383,7 @@ Information: Evaluating DesignWare library utilization. (UISN-27)
 | Design Information                                      | Value                                  |
 ====================================================================================================
 | Number of Scenarios                                     | 0                                      |
-| Leaf Cell Count                                         | 11544                                  |
+| Leaf Cell Count                                         | 11540                                  |
 | Number of User Hierarchies                              | 12                                     |
 | Sequential Cell Count                                   | 9041                                   |
 | Macro Count                                             | 0                                      |
@@ -373,7 +391,7 @@ Information: Evaluating DesignWare library utilization. (UISN-27)
 | Number of Path Groups                                   | 2                                      |
 | Number of VT Class                                      | 0                                      |
 | Number of Clocks                                        | 1                                      |
-| Number of Dont Touch Cells                              | 1041                                   |
+| Number of Dont Touch Cells                              | 1040                                   |
 | Number of Dont Touch Nets                               | 0                                      |
 | Number of Size Only Cells                               | 0                                      |
 | Design with UPF Data                                    | false                                  |
@@ -398,7 +416,7 @@ Information: Ungrouping hierarchy mac_unit/reg2 before Pass 1 (OPT-776)
 Information: Ungrouping hierarchy axis_out/mem before Pass 1 (OPT-776)
 Information: Ungrouping hierarchy axis_in/address_counter before Pass 1 (OPT-776)
 Information: Ungrouping 10 of 13 hierarchies before Pass 1 (OPT-775)
-CPU Load: 2%, Ram Free: 17 GB, Swap Free: 15 GB, Work Disk Free: 579 GB, Tmp Disk Free: 71 GB
+CPU Load: 0%, Ram Free: 17 GB, Swap Free: 15 GB, Work Disk Free: 571 GB, Tmp Disk Free: 71 GB
 Information: State dependent leakage is now switched from on to off.
 
   Beginning Pass 1 Mapping
@@ -410,7 +428,7 @@ Information: Added key list 'DesignWare' to design 'Conv'. (DDB-72)
 Information: The register 'FSM_ctrl/delta_R_reg[8]' is a constant and will be removed. (OPT-1206)
  Implement Synthetic for 'Conv'.
 Information: Command 'do_operand_isolation' is obsolete and is being ignored.  Please refer to the replacement command 'set power_enable_datapath_gating true' instead. (INFO-118)
-CPU Load: 3%, Ram Free: 17 GB, Swap Free: 15 GB, Work Disk Free: 579 GB, Tmp Disk Free: 71 GB
+CPU Load: 2%, Ram Free: 17 GB, Swap Free: 15 GB, Work Disk Free: 571 GB, Tmp Disk Free: 71 GB
 
   Updating timing information
 Information: Updating design information... (UID-85)
@@ -424,8 +442,8 @@ Information: Command 'do_operand_isolation' is obsolete and is being ignored.  P
    ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
     TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
   --------- --------- --------- --------- --------- ------------------------- ---------
-    0:01:17  113645.8      0.40     503.2     219.6                           3635275.5000
-    0:01:17  113622.4      0.40     510.0     407.7                           3634668.2500
+    0:01:15  116871.1      0.29    1576.3     140.9                           3842278.2500
+    0:01:16  116833.1      0.50    2537.8     459.3                           3841271.2500
 
   Beginning Constant Register Removal
   -----------------------------------
@@ -440,20 +458,20 @@ Information: The register 'FSM_ctrl/next_R_ptr_reg[12]' is a constant and will b
 Information: The register 'FSM_ctrl/next_R_ptr_reg[13]' is a constant and will be removed. (OPT-1206)
 Information: The register 'FSM_ctrl/next_R_ptr_reg[14]' is a constant and will be removed. (OPT-1206)
 Information: The register 'FSM_ctrl/next_R_ptr_reg[15]' is a constant and will be removed. (OPT-1206)
-Information: The register 'FSM_ctrl/next_C_ptr_reg[16]' is a constant and will be removed. (OPT-1206)
-Information: The register 'FSM_ctrl/next_C_ptr_reg[5]' is a constant and will be removed. (OPT-1206)
-Information: The register 'FSM_ctrl/next_C_ptr_reg[6]' is a constant and will be removed. (OPT-1206)
-Information: The register 'FSM_ctrl/next_C_ptr_reg[7]' is a constant and will be removed. (OPT-1206)
-Information: The register 'FSM_ctrl/next_C_ptr_reg[8]' is a constant and will be removed. (OPT-1206)
-Information: The register 'FSM_ctrl/next_C_ptr_reg[9]' is a constant and will be removed. (OPT-1206)
-Information: The register 'FSM_ctrl/next_C_ptr_reg[10]' is a constant and will be removed. (OPT-1206)
-Information: The register 'FSM_ctrl/next_C_ptr_reg[11]' is a constant and will be removed. (OPT-1206)
-Information: The register 'FSM_ctrl/next_C_ptr_reg[12]' is a constant and will be removed. (OPT-1206)
 Information: The register 'FSM_ctrl/next_C_ptr_reg[13]' is a constant and will be removed. (OPT-1206)
-Information: The register 'FSM_ctrl/next_C_ptr_reg[14]' is a constant and will be removed. (OPT-1206)
+Information: The register 'FSM_ctrl/next_C_ptr_reg[10]' is a constant and will be removed. (OPT-1206)
+Information: The register 'FSM_ctrl/next_C_ptr_reg[12]' is a constant and will be removed. (OPT-1206)
+Information: The register 'FSM_ctrl/next_C_ptr_reg[5]' is a constant and will be removed. (OPT-1206)
 Information: The register 'FSM_ctrl/next_C_ptr_reg[15]' is a constant and will be removed. (OPT-1206)
-    0:01:18  114732.5      1.08     840.1     132.7                           3698340.0000
-    0:01:18  114732.5      1.08     840.1     132.7                           3698340.0000
+Information: The register 'FSM_ctrl/next_C_ptr_reg[7]' is a constant and will be removed. (OPT-1206)
+Information: The register 'FSM_ctrl/next_C_ptr_reg[9]' is a constant and will be removed. (OPT-1206)
+Information: The register 'FSM_ctrl/next_C_ptr_reg[14]' is a constant and will be removed. (OPT-1206)
+Information: The register 'FSM_ctrl/next_C_ptr_reg[6]' is a constant and will be removed. (OPT-1206)
+Information: The register 'FSM_ctrl/next_C_ptr_reg[16]' is a constant and will be removed. (OPT-1206)
+Information: The register 'FSM_ctrl/next_C_ptr_reg[8]' is a constant and will be removed. (OPT-1206)
+Information: The register 'FSM_ctrl/next_C_ptr_reg[11]' is a constant and will be removed. (OPT-1206)
+    0:01:16  117166.1      1.24    2899.5     106.9                           3863866.2500
+    0:01:17  117166.1      1.24    2899.5     106.9                           3863866.2500
 
   Beginning Global Optimizations
   ------------------------------
@@ -489,7 +507,6 @@ Information: The register 'FSM_ctrl/next_C_ptr_reg[15]' is a constant and will b
   Global Optimization (Phase 28)
   Global Optimization (Phase 29)
   Global Optimization (Phase 30)
-  Global Optimization (Phase 31)
   Mapping 'Conv_DW_mult_tc_1'
 
   Beginning Isolate Ports
@@ -497,40 +514,40 @@ Information: The register 'FSM_ctrl/next_C_ptr_reg[15]' is a constant and will b
 
   Beginning Delay Optimization
   ----------------------------
-    0:01:27   87895.4      0.27      29.6      45.9                           2360771.5000
-    0:01:28   87985.1      0.06       1.8      82.2                           2362045.2500
-    0:01:28   87985.1      0.06       1.8      82.2                           2362045.2500
-    0:01:29   87959.0      0.06       2.7      95.1                           2361083.5000
-    0:01:30   87943.3      0.06       2.6      95.1                           2360632.7500
-    0:01:31   87942.3      0.06       2.6      95.1                           2360610.2500
+    0:01:25   85844.3      0.24      45.6      40.1                           2255902.7500
+    0:01:26   85944.3      0.03       0.7      76.5                           2257594.2500
+    0:01:26   85944.3      0.03       0.7      76.5                           2257594.2500
+    0:01:26   85918.5      0.03       0.7      86.3                           2256601.2500
+    0:01:27   85912.7      0.03       0.7      86.3                           2256480.7500
+    0:01:28   85911.6      0.03       0.7      86.3                           2256458.0000
 
   Beginning WLM Backend Optimization
   --------------------------------------
-    0:01:34   86330.0      0.06       2.2      65.3                           2278818.7500
-    0:01:35   85768.5      0.06       2.3      58.2                           2260123.2500
-    0:01:35   85619.5      0.06       2.3      58.2                           2252585.0000
-    0:01:36   73468.1      0.06       2.3      21.9                           1607545.8750
-    0:01:36   73462.5      0.05       2.2      21.9                           1607341.6250
-    0:01:36   73462.5      0.05       2.2      21.9                           1607341.6250
-    0:01:37   70930.2      0.05       1.8      20.0                           1467177.7500
-    0:01:37   70930.2      0.05       1.8      20.0                           1467177.7500
-    0:01:38   70930.2      0.05       1.8      20.0                           1467177.7500
-    0:01:38   70930.2      0.05       1.8      20.0                           1467177.7500
-    0:01:38   70929.7      0.05       1.8      20.0                           1467141.7500
-    0:01:38   70929.7      0.05       1.8      20.0                           1467141.7500
-    0:01:38   70955.0      0.05       1.8      20.0                           1467937.2500
-    0:01:38   70955.0      0.05       1.8      20.0                           1467937.2500
-    0:01:39   70980.8      0.04       1.6      20.0                           1468863.5000
-    0:01:39   70980.8      0.04       1.6      20.0                           1468863.5000
-    0:01:39   71010.6      0.04       1.6      20.0                           1469779.5000
-    0:01:39   71010.6      0.04       1.6      20.0                           1469779.5000
-    0:01:39   71010.8      0.04       1.6      20.0                           1469820.3750
-    0:01:39   71010.8      0.04       1.6      20.0                           1469820.3750
-    0:01:40   71010.8      0.04       1.6      20.0                           1469820.3750
-    0:01:40   71010.8      0.04       1.6      20.0                           1469820.3750
-    0:01:40   71010.8      0.04       1.6      20.0                           1469820.3750
-    0:01:40   71010.8      0.04       1.6      20.0                           1469820.3750
-    0:01:40   71010.8      0.04       1.6      20.0                           1469820.3750
+    0:01:31   84297.3      0.03       0.3      52.4                           2176720.7500
+    0:01:32   84180.2      0.03       0.3      52.4                           2172243.5000
+    0:01:33   71483.5      0.03       0.3      34.2                           1499004.0000
+    0:01:33   71434.8      0.03       0.2      34.2                           1497245.1250
+    0:01:33   71431.6      0.03       0.2      34.2                           1497081.7500
+    0:01:33   71431.6      0.03       0.2      34.2                           1497081.7500
+    0:01:34   70963.5      0.03       0.2      34.2                           1468686.0000
+    0:01:34   70963.5      0.03       0.2      34.2                           1468686.0000
+    0:01:35   70990.3      0.02       0.1      34.2                           1469558.7500
+    0:01:35   70990.3      0.02       0.1      34.2                           1469558.7500
+    0:01:35   70991.7      0.02       0.1      34.2                           1469602.6250
+    0:01:35   70991.7      0.02       0.1      34.2                           1469602.6250
+    0:01:35   70995.7      0.02       0.1      34.2                           1469749.5000
+    0:01:35   70995.7      0.02       0.1      34.2                           1469749.5000
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
 
 
   Beginning Design Rule Fixing  (max_capacitance)
@@ -540,13 +557,12 @@ Information: The register 'FSM_ctrl/next_C_ptr_reg[15]' is a constant and will b
    ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
     TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
   --------- --------- --------- --------- --------- ------------------------- ---------
-    0:01:40   71010.8      0.04       1.6      20.0                           1469820.3750
+    0:01:36   71007.6      0.02       0.1      34.2                           1470264.7500
+  Global Optimization (Phase 31)
   Global Optimization (Phase 32)
   Global Optimization (Phase 33)
-  Global Optimization (Phase 34)
-    0:01:41   71039.3      0.01       0.1       0.0 mac_unit/reg1/out_product_reg[41]/D 1470439.5000
-    0:01:41   71045.1      0.00       0.0       0.0                           1470524.5000
-    0:01:41   71059.0      0.00       0.0       0.0                           1470988.1250
+    0:01:37   71040.9      0.00       0.0       0.0                           1471228.1250
+    0:01:37   71040.9      0.00       0.0       0.0                           1471228.1250
 
 
   Beginning Leakage Power Optimization  (max_leakage_power 0)
@@ -556,48 +572,48 @@ Information: The register 'FSM_ctrl/next_C_ptr_reg[15]' is a constant and will b
    ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
     TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
   --------- --------- --------- --------- --------- ------------------------- ---------
-    0:01:41   71059.0      0.00       0.0       0.0                           1470988.1250
-    0:01:41   76996.4      0.00       0.0       0.0                           1786304.5000
-    0:01:41   76996.4      0.00       0.0       0.0                           1786304.5000
-    0:01:42   76996.4      0.00       0.0       0.0                           1786304.5000
-    0:01:42   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:42   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
+    0:01:37   71040.9      0.00       0.0       0.0                           1471228.1250
+    0:01:37   76383.8      0.00       0.0       0.0                           1755006.1250
+    0:01:37   76383.8      0.00       0.0       0.0                           1755006.1250
+    0:01:37   76383.8      0.00       0.0       0.0                           1755006.1250
+    0:01:38   72057.5      0.00       0.0       0.0                           1517258.6250
+    0:01:38   72057.5      0.00       0.0       0.0                           1517258.6250
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:38   72064.5      0.00       0.0       0.0                           1517481.3750
 
                                   TOTAL                                                
    ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
     TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
   --------- --------- --------- --------- --------- ------------------------- ---------
-    0:01:43   72525.4      0.00       0.0       0.0                           1540417.7500
-    0:01:45   70741.6      0.00       0.0       0.0                           1446725.1250
-    0:01:45   70736.6      0.00       0.0       0.0                           1446634.0000
-    0:01:45   70736.6      0.00       0.0       0.0                           1446634.0000
-    0:01:46   70674.3      0.00       0.0       0.0                           1442156.2500
-    0:01:49   70492.7      0.00       0.0       0.0                           1437361.1250
-    0:01:51   70237.8      0.00       0.0       0.0                           1433579.7500
-    0:01:51   70244.2      0.00       0.0       0.0                           1433901.8750
-    0:01:51   70244.2      0.00       0.0       0.0                           1433901.8750
-    0:01:51   70244.2      0.00       0.0       0.0                           1433901.8750
-    0:01:51   70244.2      0.00       0.0       0.0                           1433901.8750
-    0:01:51   70244.2      0.00       0.0       0.0                           1433901.8750
-    0:01:52   70228.8      0.00       0.0      16.2                           1433565.3750
-CPU Load: 3%, Ram Free: 17 GB, Swap Free: 15 GB, Work Disk Free: 579 GB, Tmp Disk Free: 71 GB
+    0:01:39   72064.5      0.00       0.0       0.0                           1517481.3750
+    0:01:40   70739.8      0.01       0.0       0.0                           1449893.8750
+    0:01:41   70740.6      0.01       0.0       0.0                           1449964.5000
+    0:01:41   70740.6      0.01       0.0       0.0                           1449964.5000
+    0:01:41   70716.6      0.01       0.0       0.0                           1446272.7500
+    0:01:44   70512.1      0.01       0.0       0.0                           1440950.5000
+    0:01:46   70275.3      0.01       0.0       0.0                           1437258.5000
+    0:01:46   70331.7      0.00       0.0       0.0                           1439183.1250
+    0:01:46   70331.7      0.00       0.0       0.0                           1439183.1250
+    0:01:46   70331.7      0.00       0.0       0.0                           1439183.1250
+    0:01:46   70331.7      0.00       0.0       0.0                           1439183.1250
+    0:01:46   70331.7      0.00       0.0       0.0                           1439183.1250
+    0:01:48   70290.2      0.00       0.0       7.3                           1437357.8750
+CPU Load: 3%, Ram Free: 16 GB, Swap Free: 15 GB, Work Disk Free: 571 GB, Tmp Disk Free: 71 GB
 Loading db file '/home/home4/pmilder/ese507/synthesis/lib/NangateOpenCellLibrary_typical.db'
 
 
@@ -610,7 +626,7 @@ Warning: Design 'Conv' contains 1 high-fanout nets. A fanout number of 1000 will
      Net 'axis_in/W_memory/clk': 9017 load(s), 1 driver(s)
 Information: State dependent leakage is now switched from off to on.
 Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
-CPU Load: 3%, Ram Free: 17 GB, Swap Free: 15 GB, Work Disk Free: 579 GB, Tmp Disk Free: 71 GB
+CPU Load: 3%, Ram Free: 16 GB, Swap Free: 15 GB, Work Disk Free: 571 GB, Tmp Disk Free: 71 GB
 Information: Total number of MV cells in the design.
 ----------------------------------------------------------------------------------------------------
  MV Cells                                           Total Number                                   
@@ -637,7 +653,7 @@ report_area
 Report : area
 Design : Conv
 Version: U-2022.12-SP7-2
-Date   : Mon Nov 16 03:30:02 2026
+Date   : Fri Nov 20 03:30:52 2026
 ****************************************
 
 Information: Updating design information... (UID-85)
@@ -647,21 +663,21 @@ Library(s) Used:
     NangateOpenCellLibrary (File: /home/home4/pmilder/ese507/synthesis/lib/NangateOpenCellLibrary_typical.db)
 
 Number of ports:                          182
-Number of nets:                         37761
-Number of cells:                        37116
-Number of combinational cells:          28096
+Number of nets:                         37638
+Number of cells:                        37006
+Number of combinational cells:          27985
 Number of sequential cells:              9017
 Number of macros/black boxes:               0
-Number of buf/inv:                       9735
+Number of buf/inv:                       9660
 Number of references:                      51
 
-Combinational area:              29449.658640
-Buf/Inv area:                     5359.368041
+Combinational area:              29511.104646
+Buf/Inv area:                     5310.424042
 Noncombinational area:           40779.128521
 Macro/Black Box area:                0.000000
 Net Interconnect area:      undefined  (Wire load has zero net area)
 
-Total cell area:                 70228.787161
+Total cell area:                 70290.233167
 Total area:                 undefined
 1
 report_power
@@ -671,7 +687,7 @@ Report : power
         -analysis_effort low
 Design : Conv
 Version: U-2022.12-SP7-2
-Date   : Mon Nov 16 03:30:02 2026
+Date   : Fri Nov 20 03:30:53 2026
 ****************************************
 
 
@@ -702,12 +718,12 @@ Attributes
 i - Including register clock pin internal power
 
 
-  Cell Internal Power  =  37.6685 mW   (99%)
-  Net Switching Power  = 416.9419 uW    (1%)
+  Cell Internal Power  =  37.4683 mW   (99%)
+  Net Switching Power  = 414.0087 uW    (1%)
                          ---------
-Total Dynamic Power    =  38.0855 mW  (100%)
+Total Dynamic Power    =  37.8823 mW  (100%)
 
-Cell Leakage Power     =   1.2196 mW
+Cell Leakage Power     =   1.2257 mW
 
 
                  Internal         Switching           Leakage            Total
@@ -716,12 +732,12 @@ Power Group      Power            Power               Power              Power  
 io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
 memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
 black_box          0.0000            0.0000            0.0000            0.0000  (   0.00%)
-clock_network  3.7299e+04            0.0000            0.0000        3.7299e+04  (  94.90%)  i
-register          71.0312           25.6265        6.9095e+05          787.6297  (   2.00%)
+clock_network  3.7109e+04            0.0000            0.0000        3.7109e+04  (  94.89%)  i
+register          67.9180           23.9618        6.9115e+05          783.0164  (   2.00%)
 sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
-combinational    298.7366          391.3212        5.2861e+05        1.2187e+03  (   3.10%)
+combinational    291.5863          390.0560        5.3458e+05        1.2162e+03  (   3.11%)
 --------------------------------------------------------------------------------------------------
-Total          3.7669e+04 uW       416.9478 uW     1.2196e+06 nW     3.9305e+04 uW
+Total          3.7468e+04 uW       414.0178 uW     1.2257e+06 nW     3.9108e+04 uW
 1
 report_timing
  
@@ -732,7 +748,7 @@ Report : timing
         -max_paths 1
 Design : Conv
 Version: U-2022.12-SP7-2
-Date   : Mon Nov 16 03:30:02 2026
+Date   : Fri Nov 20 03:30:53 2026
 ****************************************
 
  # A fanout number of 1000 was used for high fanout net computations.
@@ -740,9 +756,9 @@ Date   : Mon Nov 16 03:30:02 2026
 Operating Conditions: typical   Library: NangateOpenCellLibrary
 Wire Load Model Mode: top
 
-  Startpoint: axis_in/W_memory/data_out_reg[1]
+  Startpoint: axis_in/W_memory/data_out_reg[15]
               (rising edge-triggered flip-flop clocked by clk)
-  Endpoint: mac_unit/reg1/out_product_reg[41]
+  Endpoint: mac_unit/reg1/out_product_reg[46]
             (rising edge-triggered flip-flop clocked by clk)
   Path Group: clk
   Path Type: max
@@ -755,47 +771,44 @@ Wire Load Model Mode: top
   --------------------------------------------------------------------------
   clock clk (rise edge)                                   0.00       0.00
   clock network delay (ideal)                             0.00       0.00
-  axis_in/W_memory/data_out_reg[1]/CK (DFF_X1)            0.00 #     0.00 r
-  axis_in/W_memory/data_out_reg[1]/Q (DFF_X1)             0.09       0.09 r
-  axis_in/W_memory/data_out[1] (memory_WIDTH24_SIZE81)
+  axis_in/W_memory/data_out_reg[15]/CK (DFF_X1)           0.00 #     0.00 r
+  axis_in/W_memory/data_out_reg[15]/Q (DFF_X1)            0.09       0.09 r
+  axis_in/W_memory/data_out[15] (memory_WIDTH24_SIZE81)
                                                           0.00       0.09 r
-  U2521/ZN (NAND2_X1)                                     0.04       0.14 f
-  U2522/ZN (INV_X1)                                       0.03       0.17 r
-  U2526/ZN (AOI21_X1)                                     0.03       0.20 f
-  U2534/ZN (OAI21_X1)                                     0.06       0.26 r
-  U2675/ZN (INV_X2)                                       0.05       0.32 f
-  U2218/ZN (OAI21_X1)                                     0.08       0.39 r
-  U2078/ZN (XNOR2_X1)                                     0.07       0.47 r
-  U3017/ZN (OAI21_X1)                                     0.04       0.50 f
-  U3018/Z (XOR2_X1)                                       0.07       0.58 f
-  U3034/S (FA_X1)                                         0.14       0.72 f
-  U2199/ZN (NAND2_X1)                                     0.03       0.75 r
-  U2200/ZN (NAND3_X1)                                     0.04       0.79 f
-  U3054/CO (FA_X1)                                        0.09       0.88 f
-  U3095/S (FA_X1)                                         0.14       1.02 r
-  U2453/ZN (OR2_X1)                                       0.04       1.06 r
-  U3096/ZN (NAND2_X1)                                     0.03       1.09 f
-  U3097/ZN (NOR2_X1)                                      0.05       1.15 r
-  U3098/ZN (NAND2_X1)                                     0.04       1.18 f
-  U3099/ZN (NOR2_X1)                                      0.04       1.23 r
-  U3525/ZN (NAND2_X1)                                     0.03       1.25 f
-  U3545/ZN (AND2_X2)                                      0.04       1.29 f
-  U4222/ZN (OAI21_X1)                                     0.06       1.35 r
-  U4223/ZN (AOI21_X1)                                     0.04       1.40 f
-  U4224/ZN (OAI21_X1)                                     0.05       1.44 r
-  U4227/ZN (XNOR2_X1)                                     0.06       1.50 r
-  U4228/ZN (AND2_X1)                                      0.04       1.54 r
-  mac_unit/reg1/out_product_reg[41]/D (DFF_X2)            0.01       1.55 r
-  data arrival time                                                  1.55
+  U1908/Z (BUF_X1)                                        0.07       0.16 r
+  U1911/ZN (NOR2_X2)                                      0.05       0.22 f
+  U2080/ZN (NOR2_X2)                                      0.06       0.28 r
+  U2449/ZN (NAND2_X1)                                     0.04       0.32 f
+  U2718/ZN (INV_X1)                                       0.03       0.35 r
+  U2719/ZN (NAND2_X1)                                     0.02       0.38 f
+  U2201/ZN (OAI21_X1)                                     0.05       0.42 r
+  U2021/Z (XOR2_X1)                                       0.11       0.53 r
+  U2812/ZN (OAI21_X1)                                     0.04       0.57 f
+  U2813/Z (XOR2_X1)                                       0.07       0.65 f
+  U2856/CO (FA_X1)                                        0.11       0.75 f
+  U3305/CO (FA_X1)                                        0.09       0.84 f
+  U3310/S (FA_X1)                                         0.13       0.98 r
+  U3311/S (FA_X1)                                         0.11       1.09 f
+  U3316/ZN (NAND2_X1)                                     0.04       1.13 r
+  U3318/ZN (OAI21_X1)                                     0.03       1.16 f
+  U3453/ZN (AOI21_X1)                                     0.05       1.21 r
+  U3461/ZN (OAI21_X1)                                     0.04       1.25 f
+  U2136/ZN (AOI21_X1)                                     0.06       1.31 r
+  U3611/ZN (OAI21_X1)                                     0.04       1.35 f
+  U4069/CO (FA_X1)                                        0.09       1.44 f
+  U4064/ZN (XNOR2_X1)                                     0.06       1.50 f
+  U4065/ZN (AND2_X1)                                      0.04       1.53 f
+  mac_unit/reg1/out_product_reg[46]/D (DFF_X1)            0.01       1.54 f
+  data arrival time                                                  1.54
 
   clock clk (rise edge)                                   1.58       1.58
   clock network delay (ideal)                             0.00       1.58
-  mac_unit/reg1/out_product_reg[41]/CK (DFF_X2)           0.00       1.58 r
-  library setup time                                     -0.03       1.55
-  data required time                                                 1.55
+  mac_unit/reg1/out_product_reg[46]/CK (DFF_X1)           0.00       1.58 r
+  library setup time                                     -0.04       1.54
+  data required time                                                 1.54
   --------------------------------------------------------------------------
-  data required time                                                 1.55
-  data arrival time                                                 -1.55
+  data required time                                                 1.54
+  data arrival time                                                 -1.54
   --------------------------------------------------------------------------
   slack (MET)                                                        0.00
 
@@ -809,7 +822,7 @@ Report : timing
         -max_paths 1
 Design : Conv
 Version: U-2022.12-SP7-2
-Date   : Mon Nov 16 03:30:02 2026
+Date   : Fri Nov 20 03:30:53 2026
 ****************************************
 
  # A fanout number of 1000 was used for high fanout net computations.
@@ -820,7 +833,7 @@ No loops.
 
 1
 date
-Mon Nov 16 03:30:02 2026
+Fri Nov 20 03:30:53 2026
 write -f verilog $TOP_MOD_NAME -output gates.v -hierarchy
 Writing verilog file '/home/home5/jinchen/ese507/project/syn/gates.v'.
 1
@@ -828,7 +841,7 @@ quit
 
 Memory usage for this session 287 Mbytes.
 Memory usage for this session including child processes 381 Mbytes.
-CPU usage for this session 114 seconds ( 0.03 hours ).
-Elapsed time for this session 117 seconds ( 0.03 hours ).
+CPU usage for this session 110 seconds ( 0.03 hours ).
+Elapsed time for this session 113 seconds ( 0.03 hours ).
 
 Thank you...

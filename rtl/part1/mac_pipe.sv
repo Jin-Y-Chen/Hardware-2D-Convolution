@@ -1,7 +1,9 @@
 
+// vsyn writes these defines into sim/part1/params.sv from constraint/all_config.json.
+`include "../../sim/part1/params.sv"
 module pre_accum_ff #(
-    parameter WIDTH = 16,
-    parameter ACCW  = 48
+    parameter WIDTH = `WIDTHVAL,
+    parameter ACCW  = `ACCWVAL
 )(
     input clk, reset, 
 
@@ -32,8 +34,8 @@ module pre_accum_ff #(
 endmodule 
 
 module accum_post_ff #(
-    parameter WIDTH = 16,
-    parameter ACCW  = 48
+    parameter WIDTH = `WIDTHVAL,
+    parameter ACCW  = `ACCWVAL
 ) (
     input clk, reset, en, load_init,
     input [6:0] in_Q,
@@ -73,8 +75,8 @@ different behaviors at two different latencies.
 */
 
 module mac_pipe #(
-    parameter WIDTH = 16,
-    parameter ACCW  = 48,
+    parameter WIDTH = `WIDTHVAL,
+    parameter ACCW  = `ACCWVAL,
     localparam signed [ACCW-1:0] MAXOUT = (1 <<< (WIDTH-1)) - 1,
     localparam signed [ACCW-1:0] MINOUT = -(1 <<< (WIDTH-1))
 )(

@@ -26,7 +26,11 @@ if [ $# -ne 7 ]; then
     echo "Usage: ./simParams2 [WIDTH] [R] [C] [K] [TVALID_PROB] [STAGE] [GUI]"
     echo "See comments in simParams2 file for more information"
 else
-    ./genParams2 $1 $2 $3 $4 $5 $6
+    # vsim launches this script from the repo root. The relative paths below
+    # are from sim/part2, which is also where genParams2 writes params.sv.
+    HERE="$(cd "$(dirname "$0")" && pwd)"
+    cd "$HERE"
+    bash "$HERE/genParams2" "$1" "$2" "$3" "$4" "$5" "$6" || exit 1
     vlog -64 +acc +incdir+. \
         ../../rtl/part2/input_mems.sv \
         ../../tb/part2/input_mems_tb.sv

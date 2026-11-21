@@ -21,9 +21,11 @@ delayed copies) alone. If init_acc and input_valid are both asserted on the same
 accumulator is initialized, and the Q from that cycle is still captured and applied to the newly initialized
 value.
 */
+// vsyn writes these defines into sim/part1/params.sv from constraint/all_config.json.
+`include "../../sim/part1/params.sv"
 module mac #(
-    parameter WIDTH = 16,
-    parameter ACCW  = 48,
+    parameter WIDTH = `WIDTHVAL,
+    parameter ACCW  = `ACCWVAL,
     localparam signed [ACCW-1:0] MAXOUT = (1 <<< (WIDTH-1)) - 1,
     localparam signed [ACCW-1:0] MINOUT = -(1 <<< (WIDTH-1))
 )(

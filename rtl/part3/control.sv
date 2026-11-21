@@ -61,7 +61,7 @@ module control #(
     always_ff @(posedge clk) begin
         if (reset)
             state <= idle;
-        else if (en)
+        else if (stall_bar)
             state <= next_state; //en low holds the machine between images
     end 
     
@@ -135,7 +135,7 @@ module control #(
             end
             // compute next window operation state, input to the window_op fsm
             next_window: begin
-                input_valid = 1; 
+                input_valid = 1; //input can still be sent to the MAC unit, while this is computing next address
                 // next w-window on the same row;
                 if (next_C_ptr + K <= C) begin
                     next_window_op = stride_slice;
