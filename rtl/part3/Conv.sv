@@ -59,11 +59,9 @@ module Conv #(
             init_acc1 <= 0;
             input_valid1 <= 0;
             y_valid1 <= 0;
-            //compute_finished <= 1;
         end 
         else begin
             init_acc1 <= init_acc;
-            //compute_finished <= memory_fetched; //last entries from memory is fetch, next cycle new entry are read
             input_valid1 <= input_valid;        //move with data read from memory to pre_accum register
             y_valid1 <= y_valid;
         end

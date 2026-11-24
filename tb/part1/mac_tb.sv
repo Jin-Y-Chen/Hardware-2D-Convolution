@@ -11,7 +11,7 @@
 //       - If you want to run in GUI mode, remove -c
 
 // sim/part1/params.sv defines WIDTHVAL, ACCWVAL, and PIPELINEDVAL.
-// The simParams script writes that file from constraint/all_config.json.
+// genParams1 writes that file.
 `include "params.sv"
 
 // Please see the project description for a high-level description of this testbench and how to run it. Comments are also included throughout to help understand how the testbench works.

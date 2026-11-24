@@ -1,5 +1,5 @@
 
-// vsyn writes these defines into sim/part1/params.sv from constraint/all_config.json.
+// genParams1 writes these defines into sim/part1/params.sv.
 `include "../../sim/part1/params.sv"
 module pre_accum_ff #(
     parameter WIDTH = `WIDTHVAL,
