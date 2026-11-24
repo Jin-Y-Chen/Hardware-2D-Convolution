@@ -1,0 +1,17 @@
+--Overview--
+
+Design 'Conv.sv' fully works. The provided testbench 'Conv_tb' finished with zero errors, and Design Compiler synthesized the design with timing MET. No remaining functional bugs or synthesizability problems are known.
+
+--Test Conducted--
+
+Conv was simulated with Conv_tb for 10,000 convolutions: random seed, WIDTH = 24, R = 16, C = 17, K = 9, INPUT_TVALID_PROB = 1, and OUTPUT_TREADY_PROB = 1. These run reported 0 errors.
+
+--Synthesized Report--
+
+Three Conv synthesis runs met timing:
+
+  Conv_syn_w12_r9_c8_k5     WIDTH = 12, R = 9,  C = 8,  K = 5, ACCW = 28, period_ns = 1.11, slack MET
+  Conv_syn_w18_r9_c8_k5     WIDTH = 18, R = 9,  C = 8,  K = 5, ACCW = 40, period_ns = 1.38, slack MET
+  Conv_syn_w24_r16_c17_k9   WIDTH = 24, R = 16, C = 17, K = 9, ACCW = 54, period_ns = 1.58, slack MET
+
+*interestingly period increase almost at an rate of 0.20 per 6 addition WIDTH size. 
