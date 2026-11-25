@@ -1,5 +1,5 @@
 module Conv #(
-    parameter WIDTH = 24,
+    parameter WIDTH = 16,
     parameter R = 16,
     parameter C = 17,
     parameter K = 9,

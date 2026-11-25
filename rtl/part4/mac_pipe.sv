@@ -1,9 +1,8 @@
 
 // genParams1 writes these defines into sim/part1/params.sv.
-`include "../../sim/part1/params.sv"
 module pre_accum_ff #(
-    parameter WIDTH = `WIDTHVAL,
-    parameter ACCW  = `ACCWVAL
+    parameter WIDTH = 16,
+    parameter ACCW  = 24,
 )(
     input clk, reset, 
 
@@ -75,8 +74,8 @@ different behaviors at two different latencies.
 */
 
 module mac_pipe #(
-    parameter WIDTH = `WIDTHVAL,
-    parameter ACCW  = `ACCWVAL,
+    parameter WIDTH = 16,
+    parameter ACCW  = 24,
     localparam signed [ACCW-1:0] MAXOUT = (1 <<< (WIDTH-1)) - 1,
     localparam signed [ACCW-1:0] MINOUT = -(1 <<< (WIDTH-1))
 )(
@@ -86,14 +85,21 @@ module mac_pipe #(
     input clk, reset, init_acc, input_valid
 );
 
-    logic signed [2*WIDTH-1:0] product, out_product;
+    logic signed [2*WIDTH-1:0] product, product1;
     logic out_valid;
-    logic [6:0] out1_Q, out2_Q;
+    logic [6:0] Q1, Q2;
 
-    logic signed [ACCW-1:0] post_accum, accum;
+    logic signed [ACCW-1:0] accum, next_accum;
 
     //pre_accum stage
-    assign product = input0 * input1;
+    //assign product = input0 * input1;
+    DW02_mul_5_stage #(WIDTH, WIDTH) multinstance(
+        input0, 
+        input1, 
+        1'b1, 
+        clk, 
+        product
+    );
 
     //intermediate register from pre -> accum
     pre_accum_ff #(.WIDTH(WIDTH), .ACCW(ACCW)) reg1 (
@@ -104,34 +110,34 @@ module mac_pipe #(
         .in_Q(Q),
 
         .out_valid(out_valid),
-        .out_product(out_product),
-        .out_Q(out1_Q)
+        .out_product(product1),
+        .out_Q(Q1)
     );
     //accum stage
-    assign accum = out_product + post_accum;
+    assign next_accum = product1 + accum;
 
     //intermediate register from accum -> post
     accum_post_ff #(.WIDTH(WIDTH), .ACCW(ACCW)) reg2 (
         .clk(clk),
         .reset(reset),
         .en(out_valid),
-        .in_Q(out1_Q),
+        .in_Q(Q1),
         .load_init(init_acc),
         .init_value(init_value),
-        .in_accum(accum),
+        .in_accum(next_accum),
 
-        .out_Q(out2_Q),
-        .out_accum(post_accum)
+        .out_Q(Q2),
+        .out_accum(accum)
     );
 
     //post_accum stage
     always_comb begin : com_output
-        if (post_accum >>> out2_Q > MAXOUT)
+        if (accum >>> Q2 > MAXOUT)
             out = signed'(MAXOUT[WIDTH-1:0]);
-        else if (post_accum >>> out2_Q < MINOUT)
+        else if (accum >>> Q2 < MINOUT)
             out = signed'(MINOUT[WIDTH-1:0]);
         else
-            out = post_accum >>> out2_Q;
+            out = accum >>> Q2;
     end
 
 endmodule
