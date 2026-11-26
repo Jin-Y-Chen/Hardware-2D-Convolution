@@ -105,12 +105,16 @@ module mac_tb();
     logic [6:0] Q;
     logic input_valid, init_acc;
 
-    // Instantiate the DUT based on PIPELINED parameter
+    // vsim mac_tb mac_pipe_mod compiles rtl/part4/mac_pipe.sv. The module name is mac_pipe.
     generate
+`ifdef MAC_PIPE_MOD
+        mac_pipe #(WIDTH, ACCW) dut(input0, input1, init_value, Q, out, clk, reset, init_acc, input_valid);
+`else
         if (PIPELINED == 1)
             mac_pipe #(WIDTH, ACCW) dut(input0, input1, init_value, Q, out, clk, reset, init_acc, input_valid);
         else
             mac #(WIDTH, ACCW) dut(input0, input1, init_value, Q, out, clk, reset, init_acc, input_valid);
+`endif
     endgenerate
 
     // An object of class "testdata" (See class definition above). td holds the

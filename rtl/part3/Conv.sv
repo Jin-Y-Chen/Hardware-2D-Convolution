@@ -55,16 +55,9 @@ module Conv #(
 
     //cycle 2: control register
     always_ff @(posedge clk) begin 
-        if (reset) begin
-            init_acc1 <= 0;
-            input_valid1 <= 0;
-            y_valid1 <= 0;
-        end 
-        else begin
-            init_acc1 <= init_acc;
-            input_valid1 <= input_valid;        //move with data read from memory to pre_accum register
-            y_valid1 <= y_valid;
-        end
+        init_acc1 <= init_acc;
+        input_valid1 <= input_valid;        //move with data read from memory to pre_accum register
+        y_valid1 <= y_valid;
     end 
 
     //cycle 2 : memory register
@@ -117,14 +110,8 @@ module Conv #(
 
     //cycle 3 : register to hold init_acc
     always_ff @(posedge clk) begin
-        if (reset) begin
-            init_acc2 <= 0;
-            y_valid2 <= 0;
-        end
-        else begin
-            init_acc2 <= init_acc1;
-            y_valid2 <= y_valid1;
-        end
+        init_acc2 <= init_acc1;
+        y_valid2 <= y_valid1;
     end
     
     //cycle 3/4: 2 stage mac_pipe
@@ -141,13 +128,8 @@ module Conv #(
     );
     //cycle 4: y_valid pipe through
     always_ff @(posedge clk) begin
-        if (reset) begin
-            y_valid3 <= 0;
-            //y_valid4 <= 0;
-        end else begin
-            y_valid3 <= y_valid2;   //move with output from accum-post to fifo-out
-            //y_valid4 <= y_valid3;               
-        end
+        y_valid3 <= y_valid2;   //move with output from accum-post to fifo-out
+        //y_valid4 <= y_valid3;               
     end
 
     //cycle 5: memory out register

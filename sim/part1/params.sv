@@ -1,3 +1,3 @@
-`define WIDTHVAL 24
-`define ACCWVAL 54
+`define WIDTHVAL 16
+`define ACCWVAL 48
 `define PIPELINEDVAL 1

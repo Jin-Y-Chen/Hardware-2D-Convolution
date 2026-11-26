@@ -1,42 +1,43 @@
 #!/usr/bin/bash
 
 # Generate params.sv, then simulate mac_tb with vsim.
-# usage: ./simParams1 [WIDTH] [ACCW] [PIPELINED] [GUI]
+# usage: ./simParams1 [WIDTH] [ACCW] [PIPELINED] [SEED] [GUI]
 #      - WIDTH is the bitwidth of the MAC inputs and of the MAC output
 #        (2 <= WIDTH < 32)
 #      - ACCW is the bitwidth of the MAC's accumulator
 #        (ACCW must be >= 2*WIDTH and <= 80)
 #    GUI 0 runs in the console. GUI 1 opens QuestaSim.
 # example:
-#        ./simParams1 8 24 0 0
+#        ./simParams1 8 24 0 115702978 0
 # GUI example (background it):
-#        ./simParams1 8 24 0 1 &
+#        ./simParams1 8 24 0 115702978 1 &
 
-# Compiles rtl/part1 and the mac_tb sources (not mac_tb_mod) from the repo root,
-# plus the DesignWare multiplier simulation models.
-
-if [ $# -ne 4 ]; then
+# Extra arguments are repo-root paths from the design.toml tables named on vsim.
+# SEED is sim.seed from config/param.json. "random" asks Questa to pick one.
+if [ $# -lt 5 ]; then
     echo "ERROR: incorrect number of parameters given."
-    echo "Usage: ./simParams1 [WIDTH] [ACCW] [PIPELINED] [GUI]"
+    echo "Usage: ./simParams1 [WIDTH] [ACCW] [PIPELINED] [SEED] [GUI] [sources...]"
     echo "See comments in simParams1 file for more information"
 else
     ./genParams1 $1 $2 $3
-    ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-    shopt -s nullglob
-    srcs=("$ROOT"/rtl/part1/*.sv)
-    for f in "$ROOT"/tb/part1/*; do
-        # mac_tb_mod.c defines the same DPI symbols as mac_tb.c
-        [[ "$(basename "$f")" == *_mod.* ]] && continue
-        srcs+=("$f")
+    seed=$4
+    gui=$5
+    shift 5
+    srcs=()
+    defines=()
+    for f in "$@"; do
+        [[ "$f" == sim/*/params.sv ]] && continue
+        srcs+=("../../$f")
+        # mac_pipe_mod's file is rtl/part4/mac_pipe.sv. The module inside it is mac_pipe.
+        [[ "$f" == rtl/part4/mac_pipe.sv ]] && defines=(+define+MAC_PIPE_MOD)
     done
-    shopt -u nullglob
-    rm -rf work
-    vlib work || exit 1
-    vlog -64 +acc +incdir+. params.sv "${srcs[@]}" \
+    rm -rf work && vlib work || exit 1
+    # shellcheck disable=SC2086
+    vlog -64 +acc "${defines[@]}" params.sv "${srcs[@]}" \
         /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult*.v || exit 1
-    if [[ $4 -eq 0 ]]; then
-        vsim -64 -sv_seed random -c mac_tb -do "run -all; quit"
+    if [[ $gui -eq 0 ]]; then
+        vsim -64 -sv_seed "$seed" -c mac_tb -do "run -all; quit"
     else
-        vsim -64 -sv_seed random mac_tb
+        vsim -64 -sv_seed "$seed" mac_tb
     fi
 fi

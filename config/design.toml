@@ -1,0 +1,68 @@
+# Source files for vlog, vsim, and vsyn. Paths are from the repo root.
+# The first file is that design's sim/partN/params.sv. genParamsN writes it.
+# link does not copy params.sv.
+
+[mac]
+files = [
+    "sim/part1/params.sv", 
+    "rtl/part1/mac.sv"
+]
+
+[mac_pipe]
+files = [
+    "sim/part1/params.sv", 
+    "rtl/part1/mac_pipe.sv"
+]
+
+[mac_pipe_mod]
+files = [
+    "sim/part1/params.sv", 
+    "rtl/part4/mac_pipe.sv"
+]
+
+[mac_tb]
+files = [
+    "sim/part1/params.sv",
+    "tb/part1/mac_tb.sv",
+    "tb/part1/mac_tb.c",
+]
+
+[input_mems]
+files = ["sim/part2/params.sv", "rtl/part2/input_mems.sv"]
+
+[input_mems_tb]
+files = [
+    "sim/part2/params.sv",
+    "rtl/part2/input_mems.sv",
+    "tb/part2/input_mems_tb.sv",
+]
+
+[control]
+files = ["sim/part3/params.sv", "rtl/part3/control.sv"]
+
+[Conv]
+files = [
+    "sim/part3/params.sv",
+    "rtl/part3/fifo_out.sv",
+    "rtl/part2/input_mems.sv",
+    "rtl/part1/mac_pipe.sv",
+    "rtl/part3/control.sv",
+    "rtl/part3/Conv.sv",
+]
+
+[Conv_mod]
+files = [
+    "sim/part4/params.sv",
+    "rtl/part4/fifo_out.sv",
+    "rtl/part4/input_mems.sv",
+    "rtl/part4/mac_pipe.sv",
+    "rtl/part4/control.sv",
+    "rtl/part4/Conv.sv",
+]
+
+[Conv_tb]
+files = [
+    "sim/part3/params.sv",
+    "tb/part3/Conv_tb.sv",
+    "tb/part3/test_helper.c",
+]

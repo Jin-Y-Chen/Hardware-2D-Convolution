@@ -2,7 +2,7 @@
 
 # script to generate the params.sv file based on the command line parameters,
 # compile the code and testbench, and run simulation.
-# usage: ./simParams3 [WIDTH] [R] [C] [K] [TVALID_PROB] [TREADY_PROB] [GUI]
+# usage: ./simParams3 [WIDTH] [R] [C] [K] [TVALID_PROB] [TREADY_PROB] [SEED] [GUI]
 #    where you will replace [*] with the desired value of those parameters.
 #    Remember that if TVALID_PROB/TREADY_PROB = 0, the testbench will randomize it.
 
@@ -11,34 +11,44 @@
 
 # example: for WIDTH=12, R=8, C=8, K=5 with random TREADY/TVALID, simulating at the command line only, run:
 #        ./simParams3 12 8 8 5 0 0 0
+# SEED may be omitted. That form uses -sv_seed random. vsim passes sim.seed from config/param.json.
+#        ./simParams3 12 8 8 5 0 0 115702978 0
 
 # If you want to run in GUI mode, you should run with & at the end, like
-#        ./simParams3 12 8 8 5 0 0 1 &
+#        ./simParams3 16 16 17 9 1 1 1 &
 
-# Compiles rtl/part4 and tb/part4 from the repo root, plus the DesignWare
-# multiplier simulation models.
-
-if [ $# -ne 7 ]; then
+# Extra arguments are repo-root paths from the design.toml tables named on vsim.
+# With no source arguments, compile rtl/part4 and tb/part4.
+if [ $# -lt 7 ]; then
     echo "ERROR: incorrect number of parameters given."
     echo "Usage: ./simParams3 [WIDTH] [R] [C] [K] [TVALID_PROB] [TREADY_PROB] [GUI]"
+    echo "       ./simParams3 [WIDTH] [R] [C] [K] [TVALID_PROB] [TREADY_PROB] [SEED] [GUI] [sources...]"
     echo "See comments in simParams3 file for more information"
 else
     ./genParams3 $1 $2 $3 $4 $5 $6
-    ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-    shopt -s nullglob
-    srcs=(
-        "$ROOT"/rtl/part4/*.sv
-        "$ROOT"/tb/part4/*.sv
-        "$ROOT"/tb/part4/*.c
-    )
-    shopt -u nullglob
-    rm -rf work
-    vlib work || exit 1
-    vlog -64 +acc +incdir+. params.sv "${srcs[@]}" \
-        /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult*.v || exit 1
-    if [[ $7 -eq 0 ]]; then
-        vsim -64 -sv_seed random -c Conv_tb -do "run -all; quit"
+    if [ $# -eq 7 ]; then
+        seed=random
+        gui=$7
+        shift 7
     else
-        vsim -64 -sv_seed random Conv_tb
+        seed=$7
+        gui=$8
+        shift 8
+    fi
+    srcs=()
+    for f in "$@"; do
+        [[ "$f" == sim/*/params.sv ]] && continue
+        srcs+=("../../$f")
+    done
+    if [[ ${#srcs[@]} -eq 0 ]]; then
+        srcs=(../../rtl/part4/*.sv ../../tb/part4/*.sv ../../tb/part4/*.c)
+    fi
+    rm -rf work && vlib work || exit 1
+    vlog -64 +acc params.sv "${srcs[@]}" \
+        /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult*.v || exit 1
+    if [[ $gui -eq 0 ]]; then
+        vsim -64 -sv_seed "$seed" -c Conv_tb -do "run -all; quit"
+    else
+        vsim -64 -sv_seed "$seed" Conv_tb
     fi
 fi

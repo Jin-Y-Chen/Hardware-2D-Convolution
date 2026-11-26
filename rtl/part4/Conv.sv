@@ -24,14 +24,14 @@ module Conv #(
 );
     // interconnects
     logic input_loaded, compute_finished, stall_bar;
-    logic input_valid, input_valid1;
-    logic y_valid, y_valid1, y_valid2, y_valid3;
-    logic init_acc, init_acc1, init_acc2;
+    logic input_valid, input_valid1, input_valid2;
+    logic y_valid, y_valid1, y_valid2, y_valid3, y_valid4;
+    logic init_acc, init_acc1, init_acc2, init_acc3;
     logic [W_ADDR_BITS-1:0] W_read_addr;
     logic [X_ADDR_BITS-1:0] X_read_addr;
     logic [S_BITS-1:0] S;
-    logic signed [WIDTH-1:0] B, X_data, W_data;
-    logic [6:0] Q;
+    logic signed [WIDTH-1:0] B, B1, X_data, W_data, X_input0, W_input1;
+    logic [6:0] Q, Q1;
     logic signed [WIDTH-1:0] out;
 
     //cycle 1
@@ -55,16 +55,9 @@ module Conv #(
 
     //cycle 2: control register
     always_ff @(posedge clk) begin 
-        if (reset) begin
-            init_acc1 <= 0;
-            input_valid1 <= 0;
-            y_valid1 <= 0;
-        end 
-        else begin
-            init_acc1 <= init_acc;
-            input_valid1 <= input_valid;        //move with data read from memory to pre_accum register
-            y_valid1 <= y_valid;
-        end
+        init_acc1 <= init_acc;
+        input_valid1 <= input_valid;        //move with data read from memory to pre_accum register
+        y_valid1 <= y_valid;
     end 
 
     //cycle 2 : memory register
@@ -92,65 +85,51 @@ module Conv #(
     );
 
     //cycle 3: intermediate MEM/MAC register
-    // always_ff @(posedge clk) begin //intermeidate register MEM/MAC
-    //     if (reset) begin
-    //         init_acc2 <= 0;
-    //         init_acc3 <= 0;
-    //         X_input0 <= 0;
-    //         W_input1 <= 0;
-    //         input_valid2 <= 0;
-    //         y_valid2 <= 0;
-    //         B1 <= 0;
-    //         Q1 <= 0;
-    //     end 
-    //     else begin
-    //         init_acc2 <= init_acc1;
-    //         init_acc3 <= init_acc2;  //cycle 4: inital accumulator 
-    //         X_input0 <= X_data;
-    //         W_input1 <= W_data;
-    //         B1 <= B;
-    //         Q1 <= Q;
-    //         input_valid2 <= input_valid1;
-    //         y_valid2 <= y_valid1;
-    //     end 
-    // end
+    always_ff @(posedge clk) begin //intermeidate register MEM/MAC
+        init_acc2 <= init_acc1;
+        X_input0 <= X_data;
+        W_input1 <= W_data;
+        B1 <= B;
+        Q1 <= Q;
+        input_valid2 <= input_valid1;
+        y_valid2 <= y_valid1;
+    end
 
-    //cycle 3 : register to hold init_acc
+    //cycle 4: register to hold init_acc, necessary to not accumulate too fast
     always_ff @(posedge clk) begin
-        if (reset) begin
-            init_acc2 <= 0;
-            y_valid2 <= 0;
-        end
-        else begin
-            init_acc2 <= init_acc1;
-            y_valid2 <= y_valid1;
-        end
+        init_acc3 <= init_acc2;  //cycle 4: inital accumulator 
     end
     
-    //cycle 3/4: 2 stage mac_pipe
+    //cycle 4/m: m stage mac_pipe, where m = 3+n-1
     mac_pipe #(
         .WIDTH(WIDTH), .ACCW(ACCW)
     ) mac_unit (
         //shared control
         .clk(clk), .reset(reset),
         //intermediate input
-        .init_acc(init_acc2), .input_valid(input_valid1), .Q(Q), // .Q(Q1),
-        .input0(X_data), .input1(W_data), .init_value(B), //.input0(X_input0), .input1(W_input1), .init_value(B1),
+        .init_acc(init_acc3), .input_valid(input_valid2), .Q(Q1), // .Q(Q1),
+        .input0(X_input0), .input1(W_input1), .init_value(B1), //.input0(X_input0), .input1(W_input1), .init_value(B1),
         //intermediate ouput
         .out(out)
     );
-    //cycle 4: y_valid pipe through
+
+    logic y_valid_n8, y_valid_n7, y_valid_n6, y_valid_n5, y_valid_n4, y_valid_n3, y_valid_n2, y_valid_n1, y_valid_n;
+    //cycle m: y_valid pipe through
     always_ff @(posedge clk) begin
-        if (reset) begin
-            y_valid3 <= 0;
-            //y_valid4 <= 0;
-        end else begin
-            y_valid3 <= y_valid2;   //move with output from accum-post to fifo-out
-            //y_valid4 <= y_valid3;               
-        end
+        y_valid_n8 <= y_valid2;   //n addition cycle
+        y_valid_n7 <= y_valid_n8;   //n addition cycle
+        y_valid_n6 <= y_valid_n7;   //n addition cycle
+        y_valid_n5 <= y_valid_n6;   //n addition cycle
+        y_valid_n4 <= y_valid_n5;   //n addition cycle
+        y_valid_n3 <= y_valid_n4;   //n addition cycle
+        y_valid_n2 <= y_valid_n3;   //n addition cycle
+        y_valid_n1 <= y_valid_n2;   //n addition cycle
+        y_valid_n <= y_valid_n1;   //n addition cycle
+        y_valid3 <= y_valid_n;     //flow along pre_accum register
+        y_valid4 <= y_valid3;      //flow along post_accum register   
     end
 
-    //cycle 5: memory out register
+    //cycle m+1: memory out register
     fifo_out #(
         .WIDTH(WIDTH), .DEPTH(DEPTH)
     ) axis_out (
@@ -158,7 +137,7 @@ module Conv #(
         .clk(clk), .reset(reset),
         //intermediate input
         .IN_AXIS_TDATA(out),
-        .IN_AXIS_TVALID(y_valid3),          //.IN_AXIS_TVALID(y_valid4), // finished sum, aligned with out
+        .IN_AXIS_TVALID(y_valid4),          //.IN_AXIS_TVALID(y_valid4), // finished sum, aligned with out
 
         //intermediate output
         .IN_AXIS_TREADY(stall_bar),         // stall is asserted low or IN_AXIS_TREADY = stall_bar

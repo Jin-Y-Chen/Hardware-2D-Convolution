@@ -27,7 +27,7 @@ set fsm_enable_state_minimization "true";
 
 define_design_lib WORK -path work_synth
 analyze $SRC_FILE -format sverilog
-# sim/partN/params.sv in SRC_FILE carries the values from constraint/all_config.json.
+# sim/partN/params.sv in SRC_FILE carries the values from config/param.json.
 elaborate -work WORK $TOP_MOD_NAME
 
 ###### CLOCKS AND PORTS #######

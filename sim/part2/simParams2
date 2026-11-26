@@ -2,7 +2,7 @@
 
 # script to generate the params.sv file based on the command line parameters,
 # compile the code and testbench, and run simulation.
-# usage: ./simParams2 [WIDTH] [R] [C] [K] [TVALID_PROB] [STAGE] [GUI]
+# usage: ./simParams2 [WIDTH] [R] [C] [K] [TVALID_PROB] [STAGE] [SEED] [GUI]
 #    where you will replace [WIDTH] [R] [C] [K] [TVALID_PROB] and [STAGE] with
 #    the desired value of those parameters.
 #    Remember that if TVALID_PROB = 0, the testbench will randomize it.
@@ -14,35 +14,33 @@
 #    run QuestaSim in GUI mode
 # example: for WIDTH=16, R=7, C=6, K=5 with random TVALID_PROB, running the
 # complete test at the command line only, run:
-#        ./simParams2 16 7 6 5 0 3 0
+#        ./simParams2 16 7 6 5 0 3 115702978 0
 
 # If you want to run in GUI mode, you should run with & at the end, like
-#        ./simParams2 16 7 6 5 0 3 1 &
+#        ./simParams2 16 7 6 5 0 3 115702978 1 &
 
-# Compiles rtl/part2 and tb/part2 from the repo root, plus the DesignWare
-# multiplier simulation models.
-
-if [ $# -ne 7 ]; then
+# Extra arguments are repo-root paths from the design.toml tables named on vsim.
+# SEED is sim.seed from config/param.json. "random" asks Questa to pick one.
+if [ $# -lt 8 ]; then
     echo "ERROR: incorrect number of parameters given."
-    echo "Usage: ./simParams2 [WIDTH] [R] [C] [K] [TVALID_PROB] [STAGE] [GUI]"
+    echo "Usage: ./simParams2 [WIDTH] [R] [C] [K] [TVALID_PROB] [STAGE] [SEED] [GUI] [sources...]"
     echo "See comments in simParams2 file for more information"
 else
     ./genParams2 $1 $2 $3 $4 $5 $6
-    ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-    shopt -s nullglob
-    srcs=(
-        "$ROOT"/rtl/part2/*.sv
-        "$ROOT"/tb/part2/*.sv
-        "$ROOT"/tb/part2/*.c
-    )
-    shopt -u nullglob
-    rm -rf work
-    vlib work || exit 1
-    vlog -64 +acc +incdir+. params.sv "${srcs[@]}" \
+    seed=$7
+    gui=$8
+    shift 8
+    srcs=()
+    for f in "$@"; do
+        [[ "$f" == sim/*/params.sv ]] && continue
+        srcs+=("../../$f")
+    done
+    rm -rf work && vlib work || exit 1
+    vlog -64 +acc params.sv "${srcs[@]}" \
         /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult*.v || exit 1
-    if [[ $7 -eq 0 ]]; then
-        vsim -64 -sv_seed random -c input_mems_tb -do "run -all; quit"
+    if [[ $gui -eq 0 ]]; then
+        vsim -64 -sv_seed "$seed" -c input_mems_tb -do "run -all; quit"
     else
-        vsim -64 -sv_seed random input_mems_tb
+        vsim -64 -sv_seed "$seed" input_mems_tb
     fi
 fi

@@ -2,8 +2,8 @@
 // genParams1 writes these defines into sim/part1/params.sv.
 `include "../../sim/part1/params.sv"
 module pre_accum_ff #(
-    parameter WIDTH = `WIDTHVAL,
-    parameter ACCW  = `ACCWVAL
+    parameter WIDTH = 16,
+    parameter ACCW  = 24
 )(
     input clk, reset, 
 
