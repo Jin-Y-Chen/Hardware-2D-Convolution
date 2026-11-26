@@ -116,11 +116,7 @@ module Conv #(
     logic y_valid_n8, y_valid_n7, y_valid_n6, y_valid_n5, y_valid_n4, y_valid_n3, y_valid_n2, y_valid_n1, y_valid_n;
     //cycle m: y_valid pipe through
     always_ff @(posedge clk) begin
-        y_valid_n8 <= y_valid2;   //n addition cycle
-        y_valid_n7 <= y_valid_n8;   //n addition cycle
-        y_valid_n6 <= y_valid_n7;   //n addition cycle
-        y_valid_n5 <= y_valid_n6;   //n addition cycle
-        y_valid_n4 <= y_valid_n5;   //n addition cycle
+        y_valid_n4 <= y_valid2;   //n addition cycle
         y_valid_n3 <= y_valid_n4;   //n addition cycle
         y_valid_n2 <= y_valid_n3;   //n addition cycle
         y_valid_n1 <= y_valid_n2;   //n addition cycle

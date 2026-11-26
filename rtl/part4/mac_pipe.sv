@@ -92,7 +92,7 @@ module mac_pipe #(
 
     //pre_accum stage
     //assign product = input0 * input1;
-    DW02_mult_10_stage #(WIDTH, WIDTH) multinstance( //n = 2
+    DW02_mult_6_stage #(WIDTH, WIDTH) multinstance( //n = 2
         input0, 
         input1, 
         1'b1, 
@@ -108,40 +108,25 @@ module mac_pipe #(
     logic [WIDTH-1:0] init_value_n8, init_value_n7, init_value_n6, init_value_n5, init_value_n4, init_value_n3, init_value_n2, init_value_n1, init_value_n;
     // N-1 register for pipeline multiple flow through 
     always_ff @(posedge clk) begin 
-        input_valid_n8 <= input_valid;
-        input_valid_n7 <= input_valid_n8;
-        input_valid_n6 <= input_valid_n7;
-        input_valid_n5 <= input_valid_n6;
-        input_valid_n4 <= input_valid_n5;
+        input_valid_n4 <= input_valid;
         input_valid_n3 <= input_valid_n4;
         input_valid_n2 <= input_valid_n3;
         input_valid_n1 <= input_valid_n2;
         input_valid_n <= input_valid_n1;
 
-        Q_n8 <= Q;
-        Q_n7 <= Q_n8;
-        Q_n6 <= Q_n7;
-        Q_n5 <= Q_n6;
-        Q_n4 <= Q_n5;
+        Q_n4 <= Q;
         Q_n3 <= Q_n4;
         Q_n2 <= Q_n3;
         Q_n1 <= Q_n2;
         Q_n <= Q_n1;
-        init_acc_n8 <= init_acc;
-        init_acc_n7 <= init_acc_n8;
-        init_acc_n6 <= init_acc_n7;
-        init_acc_n5 <= init_acc_n4;
-        init_acc_n4 <= init_acc_n5;
+
+        init_acc_n4 <= init_acc;
         init_acc_n3 <= init_acc_n4;
         init_acc_n2 <= init_acc_n3;
         init_acc_n1 <= init_acc_n2;
         init_acc_n <= init_acc_n1;
 
-        init_value_n8 <= init_value;
-        init_value_n7 <= init_value_n8;
-        init_value_n6 <= init_value_n7;
-        init_value_n5 <= init_value_n6;
-        init_value_n4 <= init_value_n5;
+        init_value_n4 <= init_value;
         init_value_n3 <= init_value_n4;
         init_value_n2 <= init_value_n3;
         init_value_n1 <= init_value_n2;

@@ -17,6 +17,6 @@
   "syn": {
     "clk": "clk",
     "rst": "reset",
-    "period_ns": 0.90
+    "period_ns": 1.0
   }
 }
