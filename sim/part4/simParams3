@@ -43,7 +43,19 @@ else
     if [[ ${#srcs[@]} -eq 0 ]]; then
         srcs=(../../rtl/part4/*.sv ../../tb/part4/*.sv ../../tb/part4/*.c)
     fi
-    rm -rf work && vlib work || exit 1
+    if [[ -d work ]] && ! err=$(rm -rf work 2>&1); then
+        if [[ "$err" == *"Device or resource busy"* ]]; then
+            pkill -u "$USER" vsim >/dev/null 2>&1 || true
+            sleep 1
+            if ! rm -rf work 2>/dev/null; then
+                mv work "work.stale.$$" || { echo "ERROR: could not replace work/; a Questa process still has it open." >&2; exit 1; }
+            fi
+        else
+            printf '%s\n' "$err" >&2
+            exit 1
+        fi
+    fi
+    vlib work || exit 1
     vlog -64 +acc params.sv "${srcs[@]}" \
         /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult*.v || exit 1
     if [[ $gui -eq 0 ]]; then

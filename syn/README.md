@@ -1,6 +1,6 @@
 Synthesis scripts and the generated netlist.
 
-`vsyn <top>` compiles that DUT, fills `TOP_MOD_NAME`, `SRC_FILE`, and `CLK_PERIOD` in `runsynth.tcl`, and runs `dc_shell -f runsynth.tcl` on CAD. `CLK_NAME`, `RST_NAME`, and `IO_DELAY` stay in that file. `link` syncs the `syn/` directory to CAD and pulls new names in that directory back. Files already here are kept.
+`vsyn <top>` compiles that DUT, fills `TOP_MOD_NAME`, `SRC_FILE`, and `CLK_PERIOD` in `runsynth.tcl`, and runs `dc_shell -f runsynth.tcl` on CAD. `CLK_NAME` and `RST_NAME` stay in that file. `link` syncs the `syn/` directory to CAD and pulls new names in that directory back. Files already here are kept.
 
 | File | What it is |
 |---|---|

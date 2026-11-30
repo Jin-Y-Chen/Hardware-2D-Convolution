@@ -3,6 +3,7 @@
 
 import os
 import shutil
+import subprocess
 import sys
 
 CANDIDATES = (
@@ -31,7 +32,11 @@ def main():
     if not exe:
         sys.stderr.write("pdflatex not found. Install TinyTeX or MiKTeX.\n")
         return 1
-    os.execv(exe, [exe, *sys.argv[1:]])
+    # subprocess waits. os.execv on Windows returns immediately, so a second
+    # pdflatex pass starts before the aux file has the labels and every
+    # \ref stays undefined.
+    completed = subprocess.run([exe, *sys.argv[1:]])
+    return completed.returncode
 
 
 if __name__ == "__main__":

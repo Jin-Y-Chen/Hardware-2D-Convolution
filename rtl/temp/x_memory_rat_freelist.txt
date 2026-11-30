@@ -1,0 +1,461 @@
+Register Allocation Table and Free List for X_memory
+====================================================
+
+Status: analysis and proposed microarchitecture only.
+No RTL in rtl/part4 has been changed by this note.
+Computation order, window addressing, and the MAC result are unchanged.
+What changes is which physical row holds a logical X element, and which
+memory port is used to read or write it.
+
+
+1. What the current RTL actually does
+-------------------------------------
+
+Files:
+  rtl/part4/input_mems.sv   load FSM, address counter, X_memory, W_memory
+  rtl/part4/control.sv      window walk, X_read_addr, W_read_addr, stall
+  rtl/part4/Conv.sv         pipeline between control, memory, mac_pipe, fifo
+  memory is the single-port register array at the bottom of input_mems.sv
+
+Logical index
+  An X element is identified by a row-major index in 0 .. R*C-1.
+  That index is also the physical address. There is no rename table.
+
+Who generates the index
+  Load (state == input_X):
+    counter address_counter (input_mems.sv, mem_addr) increments by 1
+    on each accepted AXIS beat. The write address is
+    mem_addr[X_ADDR_BITS-1:0]. rst_addr clears it when the last X beat
+    is accepted.
+  Compute (state == input_loaded):
+    control.sv x_ptr holds X_read_addr. It increments by 1 inside a
+    K-wide slice, jumps to next_slice_addr (plus C) at the end of a
+    slice, and jumps to next_window_addr (plus S, or plus S*C) at the
+    end of a K*K window. set_X_addr loads that jump instead of +1.
+    reset_X_addr returns the counter to 0 when the image is finished.
+
+Address mux, one port
+  X_memory is instantiated once (input_mems.sv):
+
+    addr   = (state == input_loaded) ? X_read_addr
+                                     : mem_addr[X_ADDR_BITS-1:0]
+    wr_en  = AXIS_TVALID && AXIS_TREADY && (state == input_X)
+    data_in  = AXIS_TDATA
+    data_out = X_data
+
+  module memory has one address, one write enable, and one read output.
+  The read is registered: data_out <= mem[addr] every clock.
+  A write, if wr_en, is mem[addr] <= data_in on that same clock.
+  Read and write therefore share the address. They are not concurrent.
+  The FSM serializes them: writes happen only in input_X, reads only
+  in input_loaded. W_memory uses the same pattern and is not renamed.
+
+Read latency already in the pipe
+  Cycle A: control presents X_read_addr. Memory samples mem[addr].
+  Cycle A+1: X_data is valid. Conv registers it into X_input0
+             together with input_valid2 (Conv.sv cycle-3 flop).
+  mac_pipe then adds its own product registers before the accumulator.
+  Any renamed physical address must travel with this same latency.
+  A rename that is only combinational at the memory port is not enough
+  once the address is used again downstream.
+
+Stall
+  stall_bar is fifo_out's IN_AXIS_TREADY (Conv.sv). control.sv does
+  not advance state, and does not increment x_ptr or w_ptr, while
+  stall_bar is low. input_mems does not see stall_bar. Loading is not
+  stalled by the output FIFO, because compute has not started.
+  load_stall inside control.sv is one deliberate cycle with
+  input_valid = 0 and init_acc = 1 so the accumulator can load B.
+  It is not a flush.
+
+Flush and recovery that exist today
+  reset: state returns to input_W, counters clear, check_once clears.
+  compute_finished (memory_fetched): input_mems leaves input_loaded
+  and returns to input_W. If TUSER says the weights are not new, the
+  next image skips the W reload and loads X only.
+  There is no speculative mapping, no misprediction, and no checkpoint
+  of address state beyond these two events. A RAT must not invent a
+  third flush. Reset and image-retire are the only recovery points
+  visible in this design.
+
+K by K today
+  One X read and one W read per cycle. One window takes K*K cycles.
+  control.sv already knows the K logical indices of a slice
+  (this_slice + 0 .. K-1) and the K row starts (plus 0, C, 2C, ...).
+  Nothing issues those K*K reads in the same cycle.
+
+Critical path already observed
+  Synthesis of the single-port decode (Conv_rt6 log) put the critical
+  path from axis_in/state_reg to one X_memory bit. The state mux and
+  the  R*C-word address decoder are the same cone. Renaming does not
+  remove that decoder. It only changes which address is decoded, and
+  it lets a write address and a read address exist at the same time
+  if the memory grows a second port.
+
+
+2. What this design does not already provide
+---------------------------------------------
+
+  No RAT. Logical index and physical address are the same bits.
+  No free list. Every index 0 .. R*C-1 is permanently its own row.
+  No second memory port. A read and a write in the same cycle to
+  different rows is impossible without a new port or a bank.
+  No in-flight rename buffer. The only "in flight" X address is
+  X_read_addr plus the one-cycle memory-read register.
+  No speculative commit. Do not add a branch-style flush unless a
+  later pipeline actually predicts a window. Image retire is the
+  commit point that exists.
+
+Preserving behavior means:
+  The sequence of logical (X index, W index) pairs stays the sequence
+  control.sv already produces. The MAC still sees the same X value,
+  W value, B, and Q. Only the physical row number may differ.
+
+
+3. Proposed microarchitecture
+-----------------------------
+
+3.1 Names
+
+  Logical index   L     0 .. R*C-1. This is today's X_read_addr and
+                        today's load count. Unchanged.
+  Physical address P    0 .. NPHYS-1. This is the X_memory row.
+  NPHYS                 2*R*C. One image can be read while the next
+                        image is written. A 1:1 map (NPHYS = R*C)
+                        cannot overlap those two phases.
+  RAT                   R*C entries. Entry L holds {valid, P}.
+  Free list             NPHYS physical addresses that are not in the
+                        RAT and not in a pipeline register.
+
+3.2 Memory ports required
+
+  Current module memory cannot do this. Replace the X instance with
+  an explicit 1-write, 1-read array:
+
+    write: wr_en, wr_addr[P], wr_data[WIDTH]     used by input_X
+    read:  rd_addr[P], rd_data[WIDTH]            used by input_loaded
+           rd_data is still registered, same one-cycle read as today
+
+  Same-cycle same-P read and write: the read returns the old row.
+  That matches today's registered read (the new data is visible the
+  cycle after the write). Convolution never reads a row in the same
+  cycle it is written, because load and compute are different images
+  under double buffering. Document the bypass anyway: if rd_addr ==
+  wr_addr && wr_en, rd_data must still be the pre-write value, so a
+  later cycle that reads the new map sees the write. No combinational
+  bypass is added, because today's memory has none.
+
+  W_memory stays single-port and is not renamed. Weights are smaller
+  (K*K) and are not the overlapping image buffer.
+
+  K by K in one cycle is a different memory. A window is K rows of K
+  consecutive logical indices, row stride C. K banks selected by
+  L[log2(K)-1:0] can supply one row of K consecutive elements in one
+  cycle, and still take K cycles for the K rows. Supplying all K*K
+  taps in one cycle needs K*K independent read ports, or K*K banks
+  with a guaranteed conflict-free map. This design does not assume
+  that. Section 6 keeps the current one-tap-per-cycle MAC, and states
+  the extra ports required before any K*K issue is turned on.
+
+3.3 RAT
+
+  Storage: rat_valid[R*C], rat_phys[R*C][P_BITS], P_BITS = $clog2(NPHYS).
+
+  Reset:
+    every rat_valid bit is 0. No logical index has a physical row.
+    The free list is filled with 0 .. NPHYS-1 in order.
+
+  Lookup (compute):
+    combinational read rat_phys[X_read_addr].
+    Assert rat_valid[X_read_addr] in simulation. A compute read of an
+    unmapped index is a bug, not a silent zero.
+
+  Allocate (load), one logical index per accepted X beat, same order
+  as today's counter:
+    L = beat number 0 .. R*C-1 (the existing mem_addr count).
+    P = free-list head.
+    On the accepted handshake (AXIS_TVALID && AXIS_TREADY && input_X):
+      rat_phys[L] <= P
+      rat_valid[L] <= 1
+      free list pops P
+      X_memory write port stores AXIS_TDATA at P
+    The logical counter still exists. It is no longer the memory address.
+
+  Retire (compute_finished, one image):
+    For every L, if rat_valid[L], push rat_phys[L] onto the free list
+    and clear rat_valid[L].
+    Doing all R*C pushes in one cycle needs a wide free-list write or
+    a second bitmap. Use a valid-bitmap free list (section 3.4) so
+    retire is a bitwise OR of the retired physical set back into the
+    free bitmap, in one cycle, with no address FIFO overflow.
+    Retire happens when memory_fetched is 1 and the output pipeline
+    has finished that image. Today's compute_finished fires when the
+    last window address is issued, before mac_pipe and fifo_out have
+    drained. Physical rows read by in-flight addresses must not be
+    freed yet. Hold retire until y_valid for the last window has
+    passed the memory-read stage (X_data consumed). Concretely: free
+    a physical row only when no pipeline register still holds that P.
+    The in-flight set is the P registered beside X_read_addr for the
+    one-cycle memory read, plus X_input0's P if the value is still in
+    the MAC input register. Depth is 2 physical tags, not R*C.
+
+  Stall:
+    stall_bar low freezes control, so no new lookup is consumed and
+    the RAT is not written by the compute side. The load side may
+    still allocate if the free list is not empty. If the free list
+    is empty, AXIS_TREADY is forced 0. That is the new backpressure.
+    Today's load path has no such stall.
+
+  Reset recovery:
+    RAT invalid, free bitmap all ones, in-flight tags cleared.
+    Same as a cold start. No partial map is kept.
+
+3.4 Free list
+
+  Implement as a bitmap free_bit[NPHYS], 1 = available.
+  Not a FIFO. A FIFO cannot return R*C addresses in one retire cycle
+  without a multi-push port of that width.
+
+  Alloc (at most one per cycle in the one-tap design):
+    P = lowest set bit of free_bit. Priority encoder.
+    On alloc: free_bit[P] <= 0.
+    Empty: free_bit == 0. Alloc is suppressed and AXIS_TREADY = 0.
+    Do not wrap or reuse P.
+
+  Free (retire or reset):
+    free_bit <= free_bit | retired_mask, where retired_mask[P] is 1
+    for each P whose logical owner is being retired and whose P is
+    not in the in-flight tag set.
+    An in-flight P stays allocated (free_bit remains 0) until the
+    tag pipeline says it has been consumed. Then it is ORed in.
+    Double free is a simulation error: freeing a bit that is already 1.
+
+  Full means every physical row is free (only right after reset, or
+  after the last image retires and the pipe is empty). Empty means
+  no row can be allocated. Neither state writes a bogus P into the RAT.
+
+  Concurrent alloc and free in one cycle:
+    Compute P from the bitmap before the free OR, so a row freed this
+    cycle is not allocated this cycle. That prevents a just-retired
+    row from being handed out before the in-flight check. The bitmap
+    update is (free_bit & ~alloc_mask) | free_mask, with alloc_mask
+    and free_mask disjoint. Assertion: (alloc_mask & free_mask) == 0.
+
+3.5 Pipeline registers for the physical address
+
+  Alongside the existing data flops, add P, not a new data path:
+
+    p_rd     : RAT lookup of X_read_addr, same cycle as the read port
+    p_rd_q   : registered with X_data (the memory read flop)
+    p_mac    : registered with X_input0 (Conv cycle-3 flop)
+
+  These tags are the in-flight set used by retire. They do not feed
+  the MAC. The MAC still receives X_data / X_input0.
+
+  Load path tag:
+    p_wr is the P popped from the free list, used as wr_addr in the
+    same cycle as the write. It is stored in the RAT that same cycle.
+    No extra load pipe is required for one-beat-per-cycle writes.
+
+3.6 Read-after-write of the same logical index
+
+  Within one image, a logical index is written once during input_X
+  and read many times during input_loaded. The RAT entry is written
+  on the write cycle and is stable before compute starts, because
+  compute waits for inputs_loaded, which is already after the last
+  X beat. No forwarding network is required for that case.
+
+  Across images, with NPHYS = 2*R*C, the next image's writes use
+  new physical rows. The current image's reads use the old RAT
+  snapshot. Take the snapshot by copying rat_phys into rat_phys_rd
+  when input_loaded is entered, and allocate the next image into
+  rat_phys_wr. Two maps, not one live map being overwritten.
+  Without the snapshot, a reuse of logical index 0 for the next
+  image would change the row that an in-flight compute read still
+  needs. That is the actual hazard. The snapshot is the fix.
+  Call them map_comp (frozen for the image in compute) and map_load
+  (filled by the image being loaded).
+
+  If NPHYS is only R*C, map_load cannot be filled until map_comp
+  retires. AXIS_TREADY stays 0 for the whole compute. That is
+  today's behavior, and the RAT then buys nothing. NPHYS = 2*R*C
+  is the minimum that overlaps one load with one compute.
+
+
+4. Integration, without changing Conv's numerical result
+--------------------------------------------------------
+
+  input_mems keeps its ports. X_read_addr is still the logical index
+  from control.sv. Inside input_mems:
+
+    wr_addr = alloc_P            when state == input_X
+    rd_addr = map_comp[X_read_addr]   when state == input_loaded
+
+  The old mux that selected between mem_addr and X_read_addr is
+  removed from the data array. Each port has one address.
+
+  control.sv is not rewritten. Its counters still produce logical
+  indices. Stall behavior stays in control.sv.
+
+  Conv.sv gains the two P pipeline registers in section 3.5 and a
+  retire hold so compute_finished does not free rows still named by
+  p_rd_q or p_mac. No change to mac_pipe.
+
+  Reset, alloc, free, stall, and retire are the only control events.
+  There is no speculative window predictor in the current pipe, so
+  there is no extra flush checkpoint.
+
+
+5. K by K parallel issue (parameterized, not enabled by default)
+----------------------------------------------------------------
+
+  Parameter PAR_K. Default 1, which is this design: one logical read
+  per cycle, one alloc per cycle.
+
+  PAR_K = K is legal only after the memory has K read ports, or K
+  banks that are conflict-free for the issued set. A single window
+  row is K consecutive logical indices. Banking on the low bits of L
+  serves that row from K banks in one cycle. The other K-1 rows of
+  the window are K cycles later, unless K*K ports are added.
+
+  For PAR_K > 1 the RAT lookup is PAR_K parallel reads of map_comp,
+  and the free-list alloc becomes a PAR_K-wide lowest-set-bit extract
+  only if the load side also accepts PAR_K beats per cycle. The load
+  FSM today accepts one AXIS beat per cycle. Do not widen alloc
+  unless the AXIS load path is widened too. Otherwise the free list
+  still pops one P per cycle, and the RAT still writes one entry per
+  cycle.
+
+  Each issued logical index carries its own P in the pipeline
+  registers of section 3.5, replicated PAR_K times. Independent
+  banks are not serialized. Two logical indices that land in the
+  same bank are serialized by a fixed priority (lower L first) and
+  the other waits one cycle. That stall is local to the read issue
+  and must also freeze x_ptr, or a logical index is skipped.
+  This bank stall does not exist for PAR_K = 1.
+
+
+6. Protocols
+------------
+
+  Reset
+    map_comp valid bits = 0. map_load valid bits = 0.
+    free_bit = all 1. in-flight P tags = none. mem_addr = 0.
+
+  Allocate (one accepted X beat)
+    Require free_bit != 0, else TREADY = 0 and the beat is not taken.
+    P = lowest 1 in free_bit.
+    free_bit[P] = 0. map_load[L] = P. map_load valid[L] = 1.
+    Write AXIS_TDATA to X_memory[P].
+    L increments exactly as mem_addr does today.
+
+  Read (compute, stall_bar = 1)
+    P = map_comp[X_read_addr]. Require valid.
+    Issue rd_addr = P. Capture P into p_rd_q with X_data.
+    Next cycle capture P into p_mac with X_input0.
+
+  Read (stall_bar = 0)
+    x_ptr holds. No new RAT lookup is consumed. Free list idle.
+    p_rd_q and p_mac hold, because the data flops that they shadow
+    must hold too. If those data flops currently keep shifting during
+    stall, the tags must use the same enable. Today's Conv data flops
+    (X_input0, input_valid2) are not gated by stall_bar. Check that
+    before tagging them. If they keep shifting, the tags keep shifting
+    with the same always_ff, and stall only stops new issue from
+    control.sv. Do not freeze a tag that the data flop does not freeze.
+
+  Retire
+    When the image's last read has left p_mac, build retired_mask from
+    map_comp physical addresses that are not equal to p_rd_q or p_mac.
+    free_bit |= retired_mask. Clear those map_comp valid bits.
+    Swap: the map just loaded becomes map_comp when the next compute
+    starts (inputs_loaded rises) and the previous map is empty.
+
+  Reclamation rule
+    A P may be allocated again only when free_bit[P] is 1.
+    free_bit[P] becomes 1 only from reset or from retire after the
+    in-flight check. The load path never sets a free bit.
+
+
+7. Assertions
+-------------
+
+  Alloc P has free_bit[P] == 1 before the pop.
+  After the pop, exactly one new RAT valid bit is set, and it stores P.
+  No two valid map_load entries hold the same P.
+  No two valid map_comp entries hold the same P.
+  map_load and map_comp do not share a P.
+  free_bit[P] is 0 for every P stored in either map or in p_rd_q/p_mac.
+  Retire never sets free_bit[P] if it was already 1.
+  Empty free list never produces a P and never leaves TREADY at 1
+  during input_X.
+  On stall_bar = 0, map_comp and map_load do not change.
+  On reset, both maps are invalid and every free_bit is 1.
+
+
+8. Verification scenarios
+-------------------------
+
+  1. Single image, PAR_K = 1, TREADY = 1.
+     Logical sequence matches the current x_ptr trace. MAC results
+     match the current testbench. Physical addresses need not equal
+     logical indices.
+
+  2. Overlap. Start the next X load while compute is running.
+     map_comp reads stay on the first image's rows. Writes land in
+     rows that are not in map_comp. Results of the first image match
+     a non-overlapped run.
+
+  3. Free-list empty. Force NPHYS rows all allocated. The next X beat
+     must pull TREADY low and must not overwrite a live row. After
+     retire, TREADY may rise and the beat is stored at a recycled P.
+
+  4. Stall in the middle of a window (OUTPUT_TREADY = 0).
+     x_ptr holds. No RAT write. No free-list pop. When stall lifts,
+     the next logical index is the one that would have issued next,
+     and its P is the map_comp entry, not a newly allocated one.
+
+  5. Retire versus in-flight. Pulse compute_finished while p_mac still
+     holds a P from the finishing image. That P stays free_bit 0
+     until p_mac no longer carries it. The following alloc must not
+     receive it early.
+
+  6. Reset mid-image. After reset, every logical read is a valid-bit
+     failure if compute were entered, and the free list is full.
+     The next image loads from a clean map.
+
+  7. Same logical index, two images. L = 0 of image 1 and L = 0 of
+     image 2 must have different P while image 1 is still in map_comp.
+     After image 1 retires, image 2's P remains, and image 1's P is free.
+
+  8. PAR_K = K, only if the read ports or banks exist.
+     One row of K consecutive L values returns K distinct P and K
+     data words in one cycle. Two L values in one bank issue in
+     two cycles and x_ptr does not skip the second L.
+
+  9. Random TVALID / TREADY probabilities, both images back to back,
+     including a reused W (new_W = 0). Numerical outputs match the
+     testbench golden values.
+
+
+9. Implementation order when RTL work starts
+---------------------------------------------
+
+  Do not start from the K*K port. Start from PAR_K = 1.
+
+  Step 1. Split X_memory into a 1-write 1-read array. Keep addresses
+          equal to today's logical indices. Confirm the testbench
+          still passes. This proves the port split did not change
+          read latency.
+
+  Step 2. Add the bitmap free list and the two maps, NPHYS = 2*R*C.
+          Writes use allocated P. Reads use map_comp[L]. Snapshot
+          the map when input_loaded begins.
+
+  Step 3. Add p_rd_q and p_mac. Gate retire on those tags.
+
+  Step 4. Assert the checks in section 7 in simulation.
+
+  Step 5. Only then consider PAR_K > 1, and only with an explicit
+          bank or multi-port memory. The current single address port
+          does not become K*K ports by adding a RAT.

@@ -85,20 +85,34 @@ module mac_pipe #(
     input clk, reset, init_acc, input_valid
 );
 
-    logic signed [2*WIDTH-1:0] product, product1;
+    logic signed [2*WIDTH-1:0] product1;
     logic input_valid1;
     logic [6:0] Q1, Q2;
     logic signed [ACCW-1:0] accum, next_accum;
 
     //pre_accum stage
     //assign product = input0 * input1;
-    DW02_mult_6_stage #(WIDTH, WIDTH) multinstance( //n = 2
-        input0, 
-        input1, 
-        1'b1, 
-        clk, 
-        product
-    );
+    // DW02_mult_6_stage #(WIDTH, WIDTH) multinstance( //n = 2
+    //     input0, 
+    //     input1, 
+    //     1'b1, 
+    //     clk, 
+    //     product_n
+    // );
+
+    //pre_accum stage by register retimingh instatuation
+    logic signed [2*WIDTH-1:0] product_n8, product_n7, product_n6, product_n5, product_n4, product_n3, product_n2, product_n1, product_n;
+    always_ff @(posedge clk) begin
+        product_n8 <= input0 * input1;
+        product_n7 <= product_n8;
+        product_n6 <= product_n7;
+        product_n5 <= product_n6;
+        product_n4 <= product_n5;
+        product_n3 <= product_n4;
+        product_n2 <= product_n3;
+        product_n1 <= product_n2;
+        product_n  <= product_n1;
+    end
     
     logic input_valid_n8, input_valid_n7, input_valid_n6, input_valid_n5, 
     input_valid_n4, input_valid_n3, input_valid_n2, input_valid_n1, input_valid_n;
@@ -108,29 +122,45 @@ module mac_pipe #(
     logic [WIDTH-1:0] init_value_n8, init_value_n7, init_value_n6, init_value_n5, init_value_n4, init_value_n3, init_value_n2, init_value_n1, init_value_n;
     // N-1 register for pipeline multiple flow through 
     always_ff @(posedge clk) begin 
-        input_valid_n4 <= input_valid;
+        input_valid_n8 <= input_valid;
+        input_valid_n7 <= input_valid_n8;
+        input_valid_n6 <= input_valid_n7;
+        input_valid_n5 <= input_valid_n6;
+        input_valid_n4 <= input_valid_n5;
         input_valid_n3 <= input_valid_n4;
         input_valid_n2 <= input_valid_n3;
         input_valid_n1 <= input_valid_n2;
-        input_valid_n <= input_valid_n1;
+        input_valid_n  <= input_valid_n1;
 
-        Q_n4 <= Q;
+        Q_n8 <= Q;
+        Q_n7 <= Q_n8;
+        Q_n6 <= Q_n7;
+        Q_n5 <= Q_n6;
+        Q_n4 <= Q_n5;
         Q_n3 <= Q_n4;
         Q_n2 <= Q_n3;
         Q_n1 <= Q_n2;
-        Q_n <= Q_n1;
+        Q_n  <= Q_n1;
 
-        init_acc_n4 <= init_acc;
+        init_acc_n8 <= init_acc;
+        init_acc_n7 <= init_acc_n8;
+        init_acc_n6 <= init_acc_n7;
+        init_acc_n5 <= init_acc_n6;
+        init_acc_n4 <= init_acc_n5;
         init_acc_n3 <= init_acc_n4;
         init_acc_n2 <= init_acc_n3;
         init_acc_n1 <= init_acc_n2;
-        init_acc_n <= init_acc_n1;
+        init_acc_n  <= init_acc_n1;
 
-        init_value_n4 <= init_value;
+        init_value_n8 <= init_value;
+        init_value_n7 <= init_value_n8;
+        init_value_n6 <= init_value_n7;
+        init_value_n5 <= init_value_n6;
+        init_value_n4 <= init_value_n5;
         init_value_n3 <= init_value_n4;
         init_value_n2 <= init_value_n3;
         init_value_n1 <= init_value_n2;
-        init_value_n <= init_value_n1;
+        init_value_n  <= init_value_n1;
     end
 
     //intermediate register from pre -> accum
@@ -138,7 +168,7 @@ module mac_pipe #(
         .clk(clk),
         .reset(reset),
         .in_valid(input_valid_n),
-        .in_product(product),
+        .in_product(product_n),
         .in_Q(Q_n),
 
         .out_valid(input_valid1),

@@ -1,6 +1,4 @@
 
-// genParams1 writes these defines into sim/part1/params.sv.
-`include "../../sim/part1/params.sv"
 module pre_accum_ff #(
     parameter WIDTH = 16,
     parameter ACCW  = 24
@@ -34,8 +32,8 @@ module pre_accum_ff #(
 endmodule 
 
 module accum_post_ff #(
-    parameter WIDTH = `WIDTHVAL,
-    parameter ACCW  = `ACCWVAL
+    parameter WIDTH = 16,
+    parameter ACCW  = 24
 ) (
     input clk, reset, en, load_init,
     input [6:0] in_Q,
@@ -73,10 +71,13 @@ This is one rule (init_acc takes effect in one cycle and has priority over accum
 different behaviors at two different latencies.
 
 */
-
+// genParams1 writes these defines into sim/part1/params.sv.
+`include "../../sim/part1/params.sv"
 module mac_pipe #(
     parameter WIDTH = `WIDTHVAL,
     parameter ACCW  = `ACCWVAL,
+    // parameter WIDTH = 24,
+    // parameter ACCW  = 54,
     localparam signed [ACCW-1:0] MAXOUT = (1 <<< (WIDTH-1)) - 1,
     localparam signed [ACCW-1:0] MINOUT = -(1 <<< (WIDTH-1))
 )(

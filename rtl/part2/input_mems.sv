@@ -1,8 +1,10 @@
+// genParams2 writes these defines into sim/part2/params.sv.
+`include "../../sim/part2/params.sv"
 module input_mems #(
-    parameter WIDTH = 16,
-    parameter R = 16,
-    parameter C = 16,
-    parameter K = 3,
+    parameter WIDTH = `WIDTHVAL,
+    parameter R = `RVAL,
+    parameter C = `CVAL,
+    parameter K = `KVAL,
     localparam MAXS = ((R > C) ? R : C) - K + 1,
     localparam S_BITS = $clog2(MAXS+1),
     localparam X_ADDR_BITS = $clog2(R*C),

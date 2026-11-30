@@ -1,0 +1,1206 @@
+\documentclass[a4paper,11pt]{article}
+
+\input{config}
+% ==================================================
+% Document
+% ==================================================
+
+\begin{document}
+
+% ==================================================
+% Title Page
+% ==================================================
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+
+\centering
+
+\vspace*{1.5in}
+
+{\Large ESE 507\par}
+
+\vspace{0.5in}
+
+{\Huge\bfseries Project Report: Hardware 2-D Convolution\par}
+
+\vspace{1in}
+
+{\large
+Jin Yuan Chen\\[0.25em]
+115702978
+\par}
+
+\vfill
+
+{\large \today\par}
+
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% \section{Introduction}
+
+% \subsection{Overview}
+
+% \subsection{Specification}
+
+% \subsection{Architecture}
+
+
+\clearpage
+\pagenumbering{roman}
+\setcounter{tocdepth}{3}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Multiply Accumulate (MAC) Design}
+
+Two versions of the MAC were implemented to compare the unpipelined and pipelined designs. Both the unpipelined \texttt{mac} and pipelined \texttt{mac\_pipe} designs use an accumulator register that updates its output on the rising edge of the clock. The primary difference between the two designs is the combinational multiply-add operation. In the unpipelined \texttt{mac}, the multiplication and addition are performed within a single combinational stage before the result is stored in the accumulator. In the pipelined \texttt{mac\_pipe}, the multiply-add operation is divided into two stages. The multiplier output and associated control signals are stored in an additional intermediate register before the addition is performed and the result is stored in the accumulator on the following clock cycle. Consequently, the pipelined design introduces an additional cycle of latency, requiring two clock cycles for an input to propagate to the accumulator output, compared with one cycle for the unpipelined design. However, the benefits of pipelining become apparent when considering the overall throughput and frequency of the system. 
+
+\subsection{Design Parameter}
+Both the \texttt{mac} and \texttt{mac\_pipe} designs were synthesized with \texttt{WIDTH = 16} and \texttt{ACCW = 48} across a range of clock frequencies. The analysis spans frequencies from a relatively low frequency of 10~MHz to a maximum of 1~GHz. At each frequency, the area, power, critical path location, and timing constraint of each design are evaluated.
+
+\clearpage
+\subsection{Combinational Synthesis Results}
+
+The unpipelined \texttt{mac} design was synthesized to determine the maximum achievable clock frequency with \texttt{WIDTH = 16} and \texttt{ACCW = 48}. The synthesis workflow was automated with scripts that write the configured design parameters and the synthesis script, before running synthesis on the remote CAD server. The generated synthesis report is filtered for key attributes, including area, power, and timing. For convenient data analysis, these attributes are stored in comma-separated value (CSV) files for every synthesis run. The tabular structure of the CSV files is well suited for Python plotting libraries, which were used to generate the graphs below. For more details on the automation workflow, refer to \texttt{scr/}. Only data points that \textbf{meet the timing constraint} are plotted in the graphs below.
+
+% For each frequency you try, record the area, power, the critical path location, and whether the timing 
+% constraint was met or violated.
+
+% make a table that shows this data for each attempted 
+% frequency.  
+
+%Make  sure  you  include  units  on  all  values  you  report 
+
+\subsubsection{Area}
+
+The design area is estimated from the synthesis report as the total cell area, which does not account for net interconnect area. Therefore, the actual physical area of the design with interconnects may be larger than the reported area. Further analysis of design area uses the conservative estimation as the sum of combinational area, buffer/inverter area, noncombinational area and macro/black box area in the synthesis report.
+
+
+As shown in Figure~\ref{fig:mac-area}, the total design area remains relatively constant as the frequency increases. However, an overall upward trend is seen, particularly at frequencies above 200~MHz. This increase can be attributed to the additional area required to meet the more difficult timing constraints associated with higher frequency, where the trade-off for frequency is at the expensive of area. In contrast, the relatively constant area at lower frequencies suggests that the synthesis tool implemented the design to the near-minimal optimized cell configuration regardless of less restrictive timing constraints. 
+
+\begin{figure}[!htbp]
+    \plotandtable{%
+        \includegraphics[width=\linewidth]{mac_freq_MHz_area_um2_MET.pdf}
+    }{%
+        \caption{Area, frequency for unpipelined \texttt{mac} (MET).}
+        \label{fig:mac-area}
+    }{%
+        \scriptsize
+        \begin{tabular}{rr}
+            \toprule
+            \textbf{Freq.\ (MHz)} & \textbf{Area ($\mu m^2$)} \\
+            \midrule
+            10     & 2067.09 \\
+            20     & 2067.09 \\
+            25     & 2067.09 \\
+            50     & 2067.09 \\
+            100    & 2067.09 \\
+            166.67 & 2067.09 \\
+            200    & 2066.29 \\
+            333.33 & 2164.18 \\
+            $\vdots$ & $\vdots$ \\
+            500    & 2320.85 \\
+            526.32 & 2300.90 \\
+            555.56 & 2302.76 \\
+            769.23 & 2424.06 \\
+            \bottomrule
+        \end{tabular}
+    }{%
+        \captionof{table}{Selected MET area points for \texttt{mac}.}
+        \label{tab:mac-area}
+    }
+\end{figure}
+ 
+
+An interesting pattern is the occasional small downward trend in area at high frequencies, between 500 MHz and 769.23 MHz. At these frequencies, the synthesis tool may had identified a simplified version that meets timing constraint with less cell area. For example, the design synthesized at 555.56~MHz has a slightly lower total area than the design synthesized at 500~MHz, despite the overall increasing trend of frequency and area. This behavior indicates that the relationship between frequency and area is not strictly one dimensional and can depend on the specific optimizations selected by the synthesis tool.
+
+\subsubsection{Power}
+
+The Total Power shown in Figure~\ref{fig:mac-power} is defined as the sum of Total Dynamic Power and Cell Leakage Power in the synthesis report. The Total Dynamic Power is also reported as the sum of Cell Internal Power and Net Switching Power, both contributing an near equal portion of the sum. 
+
+\begin{figure}[!htbp]
+    \plotandtable{%
+        \includegraphics[width=\linewidth]{mac_freq_MHz_total_uw_MET.pdf}
+    }{%
+        \caption{Total power, frequency for unpipelined \texttt{mac} (MET).}
+        \label{fig:mac-power}
+    }{%
+        \scriptsize
+        \begin{tabular}{rr}
+            \toprule
+            \textbf{Freq.\ (MHz)} & \textbf{$\sum$ Power ($\mu W$)} \\
+            \midrule
+            10     & 65.49 \\
+            20     & 83.85 \\
+            25     & 93.03 \\
+            50     & 138.92 \\
+            100    & 230.72 \\
+            166.67 & 353.12 \\
+            200    & 411.86 \\
+            333.33 & 698.23 \\
+            $\vdots$ & $\vdots$ \\
+            500    & 1127.93 \\
+            526.32 & 1148.45 \\
+            555.56 & 1218.61 \\
+            769.23 & 1745.19 \\
+            \bottomrule
+        \end{tabular}
+    }{%
+        \captionof{table}{Selected MET power points for \texttt{mac}.}
+        \label{tab:mac-power}
+    }
+\end{figure}
+
+The Cell Leakage Power is almost negligible compared with the dynamic power. This may be attributed to the relatively small area of the design, with the accumulator register being the primary memory elements contributing to leakage power. In the case that the frequency is considerably slow, the dynamic power is sufficiently small that leakage power becomes a significant contributor to total power. Otherwise, given a fixed design area, the leakage power remains approximately constant at frequency below 166.67 MHz, as shown in the table of Figure 1. This suggests that leakage power is primarily dependent on the area of the design. The slight increase in leakage power at higher frequencies can therefore be attributed to the corresponding increase in design area.
+
+Consequently, the trend seen in Figure~\ref{fig:mac-power} for total power is largely influenced by the Dynamic Power and its dependence on frequency. Increasing the frequency results in a near linear increase in Dynamic Power, with an approximate power increase of 1.836 $\mu\text{W}/\text{MHz}$. In other words, a higher-frequency design, performing more switching operations, will consume more power over the shorter period of time. 
+
+\subsubsection{Critical Paths}
+
+The synthesis report provides the start and end points of the critical paths, along with the paths themselves and their data arrival times. If the data arrival time is less than or equal to the data required time, the design constraint is considered MET, as indicated by Slack (MET) in the report.
+
+A design with Slack (VIOLATED) indicates a timing constraint violation and will typically display a negative slack value, calculated as the difference between the data arrival time and the data required time. A negative value indicates that the timing constraint has not been met. A design reported as Slack (VIOLATED: increase significant digits) is also considered a violation, even if the displayed slack value is zero. This occurs because the actual slack value is slightly negative but is rounded to zero due to the limited number of significant digits displayed in the report.
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \begin{tabular}{rrrrlll}
+        \toprule
+        \textbf{Freq.\ (MHz)} &
+        \textbf{Area ($\mu m^2$)} &
+        \textbf{Power ($\mu W$)} &
+        \textbf{Slack (ns)} &
+        \textbf{Path Start} &
+        \textbf{Path End} &
+        \textbf{Timing} \\
+        \midrule
+        10      & 2067.09 & 65.49   & 95.68  & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        11.11   & 2067.09 & 67.53   & 85.68  & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        12.5    & 2067.09 & 70.08   & 75.68  & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        14.29   & 2067.09 & 73.35   & 65.68  & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        16.67   & 2067.09 & 77.73   & 55.68  & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        20      & 2067.09 & 83.85   & 45.68  & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        25      & 2067.09 & 93.03   & 35.68  & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        33.33   & 2067.09 & 108.32  & 25.68  & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        50      & 2067.09 & 138.92  & 15.68  & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        100     & 2067.09 & 230.72  & 5.68   & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        111.11  & 2067.09 & 251.12  & 4.68   & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        125     & 2067.09 & 276.62  & 3.68   & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        142.86  & 2067.09 & 309.40  & 2.68   & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        166.67  & 2067.09 & 353.12  & 1.68   & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        200     & 2066.29 & 411.86  & 0.68   & \texttt{input0[1]}  & \texttt{acc\_reg[47]} & MET \\
+        250     & 2102.20 & 525.46  & 0.01   & \texttt{input0[0]}  & \texttt{acc\_reg[47]} & MET \\
+        333.33  & 2164.18 & 698.23  & 0.00   & \texttt{input0[7]}  & \texttt{acc\_reg[47]} & MET \\
+        500     & 2320.85 & 1127.93 & 0.00   & \texttt{input0[3]}  & \texttt{acc\_reg[47]} & MET \\
+        526.32  & 2300.90 & 1148.45 & 0.03   & \texttt{input0[5]}  & \texttt{acc\_reg[47]} & MET \\
+        555.56  & 2302.76 & 1218.61 & 0.00   & \texttt{input0[7]}  & \texttt{acc\_reg[47]} & MET \\
+        588.24  & 2295.58 & 1277.55 & 0.01   & \texttt{input0[11]} & \texttt{acc\_reg[47]} & MET \\
+        625     & 2321.12 & 1369.41 & 0.00   & \texttt{input0[5]}  & \texttt{acc\_reg[47]} & MET \\
+        666.67  & 2341.60 & 1485.30 & 0.00   & \texttt{input0[5]}  & \texttt{acc\_reg[44]} & MET \\
+        714.29  & 2395.60 & 1626.06 & 0.00   & \texttt{input0[0]}  & \texttt{acc\_reg[35]} & MET \\
+        769.23  & 2424.06 & 1745.19 & 0.00   & \texttt{input0[7]}  & \texttt{acc\_reg[31]} & MET \\
+        833.33  & 2471.14 & 2003.27 & $-0.07$ & \texttt{input0[5]}  & \texttt{acc\_reg[33]} & VIOLATED \\
+        909.09  & 2543.23 & 2229.30 & $-0.14$ & \texttt{input0[15]} & \texttt{acc\_reg[21]} & VIOLATED \\
+        1000    & 2529.13 & 2441.94 & $-0.22$ & \texttt{input0[7]}  & \texttt{acc\_reg[38]} & VIOLATED \\
+        \bottomrule
+    \end{tabular}
+    \caption{Frequency, area, power, timing slack, and critical path for unpipelined \texttt{mac}.}
+    \label{tab:frequency-area-slack-path}
+\end{table}
+
+The critical path starts from an \texttt{input0} register and ends at \texttt{acc\_reg}, with slight variations in the indices of \texttt{input0} and \texttt{acc\_reg}. At low frequencies and up to approximately 200~MHz, the critical path remains the same, starting from \texttt{input0[1]} and ending at \texttt{acc\_reg[47]}. Between 200~MHz and 625~MHz, the endpoint of the critical path remains fixed at \texttt{acc\_reg[47]}, while the index of \texttt{input0} varies depending on the frequency. Above 625~MHz, both the \texttt{input0} index and the endpoint index of \texttt{acc\_reg} vary without a clear or consistent pattern as shown in Table~\ref{tab:frequency-area-slack-path}.
+
+In particular, there appears to be a tendency for the critical path to shift toward higher-indexed \texttt{input0} elements and, in other cases, lower-indexed \texttt{acc\_reg} elements. This indicate a possible trend in which the synthesis fail to optimize the design of higher indexed paths, in contrast to the critical path at lower frequency to be at lower indexed of input0. Another explination is that the paths between different indexed elements have the same critical path or delay, which synthesis does not differentiate. Therefore, additional analysis is required to determine whether this trend is directly caused by the stricter timing constraints, the design area, or their interaction. 
+
+
+%Q2
+\subsection{Pipelined Synthesis Results}
+
+In a similar fashion, the pipelined \texttt{mac\_pipe} design was synthesized to determine the maximum achievable clock frequency with \texttt{WIDTH = 16} and \texttt{ACCW = 48}. The same automated scripts were used to collect and store the synthesis results in a CSV file. The resulting datasets for the unpipelined \texttt{mac} and pipelined \texttt{mac\_pipe} designs were then analyzed to compare their area, power, and timing performance. In terms of performance metric, the maximum achievable frequency was prioritized before considering tradeoff in area and power, whose relative importance depends on the target application. Only data points
+that meet the timing constraint are plotted in the graphs below.
+
+% For each frequency you try, record the area, power, the critical path location, and whether the timing 
+% constraint was met or violated.
+
+% make a table that shows this data for each attempted 
+% frequency.  
+
+%Make  sure  you  include  units  on  all  values  you  report 
+
+\subsubsection{Area}
+
+The design area of the pipelined mac\_pipe is the estimated cell area from the synthesis report. For better comparison, the area for both the unpipelined and pipelined designs are plotted over frequency. 
+
+\begin{figure}[!htbp]
+    \plotandtable{%
+        \includegraphics[width=\linewidth]{mac_mac_pipe_freq_MHz_area_um2_MET.pdf}
+    }{%
+        \caption{Area between \texttt{mac} and \texttt{mac\_pipe} (MET).}
+        \label{fig:pipe-area}
+    }{%
+        \scriptsize
+        \begin{tabular}{rrrr}
+            \toprule
+            \textbf{Freq.\ (MHz)} &
+            \multicolumn{2}{c}{\textbf{Area ($\mu m^2$)}} &
+            \textbf{$\Delta$Area} \\
+            \cmidrule(lr){2-3}
+            & \textbf{\texttt{mac}} & \textbf{\texttt{mac\_pipe}} & \\
+            \midrule
+            10     & 2067.09 & 2306.75 & 239.67 \\
+            20     & 2067.09 & 2306.49 & 239.40 \\
+            25     & 2067.09 & 2306.49 & 239.40 \\
+            50     & 2067.09 & 2306.49 & 239.40 \\
+            100    & 2067.09 & 2306.49 & 239.40 \\
+            166.67 & 2067.09 & 2306.49 & 239.40 \\
+            200    & 2066.29 & 2305.16 & 238.87 \\
+            333.33 & 2164.18 & 2459.44 & 295.26 \\
+            $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+            500    & 2320.85 & 2648.03 & 327.18 \\
+            526.32 & 2300.90 & 2639.78 & 338.88 \\
+            555.56 & 2302.76 & 2692.98 & 390.22 \\
+            769.23 & 2424.06 & 2773.58 & 349.52 \\
+            \bottomrule
+        \end{tabular}
+    }{%
+        \captionof{table}{Selected MET area points.}
+        \label{tab:pipe-area}
+    }
+\end{figure}
+
+As shown in Figure~\ref{fig:pipe-area}, the area of the pipelined design is generally higher than the unpipelined design, which is expected given the additional pipeline registers. Accounting for increasing in frequency, the area of the pipelined design is about 240 $\mu m^2$ higher than the unpipelined design at 10 MHz, increasing to about 320 $\mu m^2$ at 500 MHz. This trend suggests that the pipelined design is area-deficient at higher frequencies.
+
+An interesting trend in area occurs at the particular frequency from 500MHz to 700MHz. At those frequency the area of the pipelined design increase while the unpipelined design decrease, such that the area difference is significantly greater than at other frequencies. This suggests that pipelined design is more area-deficient at frequencies where the unpipelined design could be optimized to be more area-efficient.
+
+\subsubsection{Power}
+
+The Total Power is defined the same way as the unpipelined design. Previously, dynamic power was analyzed to cause the trend seen in Figure~\ref{fig:mac-power}. This trend is also seen in Figure~\ref{fig:pipe-power} for the pipelined design.
+
+\begin{figure}[!htbp]
+    \plotandtable{%
+        \includegraphics[width=\linewidth]{mac_mac_pipe_freq_MHz_total_uw_MET.pdf}
+    }{%
+        \caption{Power between \texttt{mac} and \texttt{mac\_pipe} (MET).}
+        \label{fig:pipe-power}
+    }{%
+        \scriptsize
+        \begin{tabular}{rrrr}
+            \toprule
+            \textbf{Freq.\ (MHz)} &
+            \multicolumn{2}{c}{\textbf{$\sum$ Power ($\mu W$)}} &
+            \textbf{$\Delta$Power} \\
+            \cmidrule(lr){2-3}
+            & \textbf{\texttt{mac}} & \textbf{\texttt{mac\_pipe}} & \\
+            \midrule
+            10     & 65.49 & 71.03 & 5.55 \\
+            20     & 83.85 & 90.75 & 6.90 \\
+            25     & 93.03 & 100.61 & 7.59 \\
+            50     & 138.92 & 149.92 & 10.99 \\
+            100    & 230.72 & 248.53 & 17.81 \\
+            166.67 & 353.12 & 380.01 & 26.89 \\
+            200    & 411.86 & 446.49 & 34.63 \\
+            333.33 & 698.23 & 744.59 & 46.36 \\
+            $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+            500    & 1127.93 & 1182.18 & 54.26 \\
+            526.32 & 1148.45 & 1239.58 & 91.13 \\
+            555.56 & 1218.61 & 1333.95 & 115.34 \\
+            769.23 & 1745.19 & 1928.30 & 183.11 \\
+            \bottomrule
+        \end{tabular}
+    }{%
+        \captionof{table}{Selected MET power points.}
+        \label{tab:pipe-power}
+    }
+\end{figure}
+
+Cell Leakage Power continues to be almost negligible compared with dynamic power, as in the unpipelined design. The slight increase in leakage power for the pipelined design is attributed to the additional pipeline registers increasing the cell area over which leakage can occur. Thus the leakage power could be a more significant fraction in larger designs, especially at lower frequencies. Otherwise, leakage stays approximately constant at low frequency as seen in unpipelined design with the same parameters. The slight increase in power at higher frequency can be attributed to the increased design area from synthesis.
+
+The power difference is minimal at lower frequency, but growing at a larger rate than the unpipelined design. This can be a consequence of the larger pipelined area providing more cells that will be switched each cycle. The rate of power growth becomes more distinct at higher frequency. For example, $\Delta$Power remains on the order of tens of microwatts through 500~MHz and then continues to peak, reaching about 183~$\mu W$ at 769.23~MHz. At this rate, the pipelined design may significantly exceed the power budget compared to the unpipelined design at increasing frequency.
+
+% Make two graphs. On both, show 
+% clock frequency on the x­axis; then show area as the y­axis on one graph and power as the y­axis on 
+% the other.)
+
+% Explain the trends that you observed and explain why they occur. (
+
+% Only include the design points where the timing constraint is MET
+
+\subsubsection{Critical Paths}
+
+The start and end points of the critical path for \texttt{mac\_pipe} are reported in Table~\ref{tab:pipe-frequency-area-slack-path}. Because the multiply-add operation is split across two registers, the critical path may lie in either the multiplier stage \texttt{reg1} or the accumulator stage \texttt{reg2}.
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{rrrrlll}
+        \toprule
+        \textbf{Freq.\ (MHz)} &
+        \textbf{Area ($\mu m^2$)} &
+        \textbf{Power ($\mu W$)} &
+        \textbf{Slack (ns)} &
+        \textbf{Path Start} &
+        \textbf{Path End} &
+        \textbf{Timing} \\
+        \midrule
+        10      & 2306.75 & 71.03   & 95.74  & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        11.11   & 2306.75 & 73.22   & 85.74  & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        12.5    & 2306.49 & 75.96   & 75.74  & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        14.29   & 2306.75 & 79.48   & 65.74  & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        16.67   & 2306.75 & 84.18   & 55.74  & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        20      & 2306.49 & 90.75   & 45.74  & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        25      & 2306.49 & 100.61  & 35.74  & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        33.33   & 2306.49 & 117.05  & 25.74  & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        50      & 2306.49 & 149.92  & 15.74  & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        100     & 2306.49 & 248.53  & 5.74   & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        111.11  & 2306.49 & 270.44  & 4.74   & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        125     & 2306.49 & 297.83  & 3.74   & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        142.86  & 2306.49 & 333.05  & 2.74   & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        166.67  & 2306.49 & 380.01  & 1.74   & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        200     & 2305.16 & 446.49  & 0.75   & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        250     & 2342.93 & 554.37  & 0.12   & \texttt{reg1/out\_product\_reg[0]} & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        333.33  & 2459.44 & 744.59  & 0.00   & \texttt{reg2/out\_accum\_reg[0]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        500     & 2648.03 & 1182.18 & 0.00   & \texttt{reg2/out\_accum\_reg[9]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        526.32  & 2639.78 & 1239.58 & 0.00   & \texttt{reg2/out\_accum\_reg[7]}  & \texttt{reg2/out\_accum\_reg[46]} & MET \\
+        555.56  & 2692.98 & 1333.95 & 0.00   & \texttt{input0[7]}  & \texttt{reg1/out\_product\_reg[30]} & MET \\
+        588.24  & 2693.52 & 1407.20 & 0.01   & \texttt{input0[3]}  & \texttt{reg1/out\_product\_reg[30]} & MET \\
+        625     & 2722.78 & 1541.62 & 0.00   & \texttt{input0[5]}  & \texttt{reg1/out\_product\_reg[30]} & MET \\
+        666.67  & 2732.35 & 1636.92 & 0.00   & \texttt{input0[5]}  & \texttt{reg1/out\_product\_reg[29]} & MET \\
+        714.29  & 2724.64 & 1741.75 & 0.00   & \texttt{input0[3]}  & \texttt{reg1/out\_product\_reg[30]} & MET \\
+        769.23  & 2773.58 & 1928.30 & 0.00   & \texttt{reg2/out\_accum\_reg[7]}  & \texttt{reg2/out\_accum\_reg[47]} & MET \\
+        833.33  & 2823.86 & 2116.52 & 0.00   & \texttt{input0[11]} & \texttt{reg1/out\_product\_reg[23]} & VIOLATED\footnotemark \\
+        909.09  & 2860.56 & 2372.62 & $-0.06$ & \texttt{input0[13]} & \texttt{reg1/out\_product\_reg[27]} & VIOLATED \\
+        1000    & 2832.37 & 2581.64 & $-0.18$ & \texttt{input0[9]}  & \texttt{reg1/out\_product\_reg[20]} & VIOLATED \\
+        \bottomrule
+    \end{tabular}}
+    \caption{Frequency, area, power, timing slack, and critical path for pipelined \texttt{mac\_pipe}.}
+    \label{tab:pipe-frequency-area-slack-path} 
+\end{table}
+\footnotetext{The 833.33~MHz point has a displayed slack of zero but considered as VIOLATED because of negative slack being rounded to zero.}
+
+The additional pipeline register splits the multiply-add operation into two stages, so the critical path may lie in either the multiplier stage or the accumulator stage. At low frequencies and up to around 200~MHz, the critical path is consistently from index~[0] to index~[47] of \texttt{out\_accum\_reg} in \texttt{reg2}. This is likely the path of 48-bit adder carry chain from the least-significant bit of the accumulator to the most-significant bit. At 250~MHz, the cirtical path indictate the carry chain start from the input of the product rather than the accumulator. From 333.33~MHz through 526.32~MHz the path remains in the accumulate stage, with some variation in the start and end indices of \texttt{out\_accum\_reg}. This suggests the carry chain is the main bottleneck at lower frequencies. 
+
+Between 555.56~MHz and 714.29~MHz the critical path moves to the multiplier stage, starting from an \texttt{input0} index and ending at \texttt{reg1/out\_product\_reg}. This indicates the 16$\times$16 multiplier is now the critical path at these frequencies. At 769.23~MHz, the highest frequency that meets timing, the path returns to the accumulate stage. Timing violations from 833.33~MHz onward are again on the multiplier path, from \texttt{input0} to \texttt{reg1/out\_product\_reg}. This suggests the multiplier stage is the bottleneck preventing the design from achieving higher frequency.
+
+%Q3
+\subsection{Performance Comparison}
+
+Both the pipelined and unpipelined design MET the timing constraint at a maximum frequency of 769.23 MHz, corresponding to a period of 1.30 ns. However, the slack violation due to negative rounding indicates that the pipelined design was close to meeting the timing constraint at a period of 1.20 ns. A greater resolution of the clock period may capture a faster pipelined design. 
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrrlll}
+        \toprule
+        \textbf{Design} &
+        \textbf{Period (ns)} &
+        \textbf{Freq.\ (MHz)} &
+        \textbf{Area ($\mu m^2$)} &
+        \textbf{Power ($\mu W$)} &
+        \textbf{Slack (ns)} &
+        \textbf{Path Start} &
+        \textbf{Path End} &
+        \textbf{Timing} \\
+        \midrule
+        \texttt{mac}       & 1.29 & 775.19 & 2388.68 & 1752.89 & $-0.06$ & \texttt{input0[7]}  & \texttt{acc\_reg[36]} & VIOLATED \\
+        \texttt{mac}       & 1.28 & 781.25 & 2401.98 & 1785.59 & $-0.05$ & \texttt{input0[3]}  & \texttt{acc\_reg[26]} & VIOLATED \\
+        \texttt{mac}       & 1.27 & 787.40 & 2415.01 & 1802.77 & $-0.04$ & \texttt{input0[6]}  & \texttt{acc\_reg[38]} & VIOLATED \\
+        \texttt{mac}       & 1.26 & 793.65 & 2462.89 & 1893.45 & $-0.04$ & \texttt{input0[9]}  & \texttt{acc\_reg[39]} & VIOLATED \\
+        \texttt{mac}       & 1.25 & 800.00 & 2445.34 & 1855.99 & $-0.05$ & \texttt{input0[8]}  & \texttt{acc\_reg[43]} & VIOLATED \\
+        \texttt{mac}       & 1.24 & 806.45 & 2485.50 & 1892.75 & $-0.05$ & \texttt{input0[5]}  & \texttt{acc\_reg[41]} & VIOLATED \\
+        \texttt{mac}       & 1.23 & 813.01 & 2469.28 & 1908.01 & $-0.06$ & \texttt{input0[13]} & \texttt{acc\_reg[42]} & VIOLATED \\
+        \texttt{mac}       & 1.22 & 819.67 & 2433.63 & 1872.99 & $-0.07$ & \texttt{input0[1]}  & \texttt{acc\_reg[42]} & VIOLATED \\
+        \texttt{mac}       & 1.21 & 826.45 & 2441.61 & 1933.98 & $-0.04$ & \texttt{input0[6]}  & \texttt{acc\_reg[23]} & VIOLATED \\
+        \midrule
+        \texttt{mac\_pipe} & 1.21 & 826.45 & 2810.29 & 2122.06 & 0.00    & \texttt{input0[8]}  & \texttt{reg1/out\_product\_reg[25]} & MET \\
+        \bottomrule
+    \end{tabular}}
+    \caption{Fine-period area, power, slack, and timing for maximum frequency.}
+    \label{tab:max-freq}
+\end{table}
+
+As shown in Table~\ref{tab:max-freq}, the pipelined design is able to meet a stricter timing constraint with a clock period of 1.21~ns. Where the unpipelined design is VIOLATED at 1.21~ns, the pipelined design MET the timing constraints to run at a faster frequency of 826.45~MHz. Therefore the additional pipeline register provide a modest 60MHz improvement in frequency compared to the unpipelined design. The critical path is still from \texttt{input0} to \texttt{reg1/out\_product\_reg} at 826.45~MHz, indicating the multiplier stage is still the bottleneck of the pipelined design. Achievement in higher frequency may be possible with deeper pipelining of the multiplier stage.
+
+For now, we will use the pipelined design at a clock period of 1.21~ns or 826.45~MHz as the maximum clock frequency for the following analysis.
+
+%Q4
+\subsubsection{Maximum-Frequency Energy}
+
+Energy is the integral of power over time. Synthesis reports average power,
+\[
+P_\mathrm{avg} = \frac{1}{T}\int_0^{T} P(t)\,dt,
+\]
+in Watts as Joules per second. Using the maximum frequency case from Table~\ref{tab:max-freq}, $P_\mathrm{avg}$ is the total power of the \texttt{mac\_pipe} design. The time is the clock period used that MET the timing constraint for \texttt{mac\_pipe}, where the clock period is $t = 1.21$~ns for the maximum frequency case. Therefore, the energy of a single clock cycle is 
+
+\[
+E_\mathrm{cycle} = P_\mathrm{avg}\,t.
+\]
+
+
+Suppose we want to compute 50 sets of input values. The 2-stage \texttt{mac\_pipe} design will take one additional cycle to fill the pipeline with inputs before the outputs could be computed every cycle. Then the total time to compute 50 sets will require 51 cycles. Thus, the energy consumed for 50 sets of input is
+
+\begin{align*}
+E = 51 (E_\mathrm{cycle}) &= 51 (P_\mathrm{avg}\,t) \\
+&= 51 (2.122 \times 10^{-3}~\mathrm{W} \times 1.21 \times 10^{-9}~\mathrm{s}) \\
+&= 1.31 \times 10^{-10}~\mathrm{J}.
+\end{align*}
+
+This is equivalent to about 131 pico-Joules of energy consumed to compute 50 sets of input values.
+
+%Q5
+\subsubsection{Frequency-Dependent Energy}
+
+The energy computed for 50 input sets at the maximum frequency would change if the same \texttt{mac\_pipe} design were resynthesized at a different target clock. At every MET point the energy is still
+\[
+E = P_\mathrm{avg}\,t = \frac{P_\mathrm{avg}}{f},
+\]
+so a change in the target period changes both $t$ and the synthesized $P_\mathrm{avg}$. Figure~\ref{fig:pipe-energy} plots the product $P_\mathrm{avg}\,t$ against frequency. The product is the energy of one cycle, multiplying by 51 cycles gives the energy to compute 50 input sets.
+
+\begin{figure}[!htbp]
+    \plotandtable{%
+        \includegraphics[width=\linewidth]{mac_pipe_freq_MHz_total_uw_period_ns_MET.pdf}
+    }{%
+        \caption{Energy per cycle $P_\mathrm{avg}\,t$ for \texttt{mac\_pipe}.}
+        \label{fig:pipe-energy}
+    }{%
+        \scriptsize
+        \begin{tabular}{rr}
+            \toprule
+            \textbf{Freq.\ (MHz)} & \textbf{$E$ (pJ)} \\
+            \midrule
+            10     & 362.27 \\
+            20     & 231.41 \\
+            25     & 205.25 \\
+            50     & 152.92 \\
+            100    & 126.75 \\
+            166.67 & 116.28 \\
+            200    & 113.85 \\
+            333.33 & 113.92 \\
+            $\vdots$ & $\vdots$ \\
+            500    & 120.58 \\
+            526.32 & 120.12 \\
+            555.56 & 122.46 \\
+            769.23 & 127.85 \\
+            826.45 & 130.95 \\
+            \bottomrule
+        \end{tabular}
+    }{%
+        \captionof{table}{Frequency on Energy per cycle.}
+        \label{tab:pipe-energy}
+    }
+\end{figure}
+
+The Energy trend as the integeral of the linear power plot in Figure~\ref{fig:pipe-energy} is not entirly constant. At very low frequency, where the constant leakage power is dominant, the energy cost is drastically high. This is from increasing period time that the leakage power does not compenstate, raising the energy product equation. Only at higher frequency of around 100 MHz and above, the energy cost is approximate constant from the linear relationship between dynamic power and frequency. If we just account for the dynamic power, the energy cost would be approximately constant with increasing frequency. The slight linear trend in energy can be attributed to the slight increase in area, contributing to total power at higher frequencies. 
+
+\subsubsection{Latency and Throughput}
+
+Latency is the time it takes for one unit input to be computed. This is the total time by the number of cycles an input must pass through the design. In case of the pipelined design, each input take two cycles to pass through two registers, resulting in a latency of two periods. The unpipelined design takes one cycle to for the input to pass through the design, resulting in a latency of one period. Then latency $L$ is
+\[
+L = N_\mathrm{cyc}\,t,
+\]
+where $N_\mathrm{cyc}$ is the number of cycles and $t$ is the period for every cycle.
+
+Throughput is the number of outputs computed per unit time. If we disregard the fill time or the latency of the first input in the pipeline design, both the pipelined and unpipelined design will produce one output per cycle. Then throughput $F$ is just the inverse of the clock period of the design given by
+
+\[
+F = \frac{1}{t},
+\]
+Where $F$ can also be interpreted as the amount of outputs per second or frequency of the clock. 
+
+Table~\ref{tab:lat-tp} shows the latency and throughput, defined above, along with the area and power of the pipelined and unpipelined design at the maximum MET timing constraint. 
+
+\begin{table}[!htbp]
+    \centering
+    \scriptsize
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        \textbf{Design} &
+        \textbf{Area ($\mu m^2$)} &
+        \textbf{Power ($\mu W$)} &
+        \textbf{Period (ns)} &
+        \textbf{$N_\mathrm{cyc}$} &
+        \textbf{Latency (ns)} &
+        \textbf{Throughput (MAC/s)} \\
+        \midrule
+        \texttt{mac}       & 2424.06 & 1745.19 & 1.30 & 1 & 1.30 & $7.69\times 10^{8}$ \\
+        \texttt{mac\_pipe} & 2810.29 & 2122.06 & 1.21 & 2 & 2.42 & $8.26\times 10^{8}$ \\
+        \midrule
+        $\Delta$ (\%)      & $+15.9$ & $+21.6$ & $-6.9$ & $+100$ & $+86.2$ & $+7.4$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Area, power, latency, and throughput at the maximum MET frequency.}
+    \label{tab:lat-tp}
+\end{table}
+
+Compared to the unpipelined design, the pipelined design has a higher latency due to the additional pipeline cycle, but greater throughput by meeting a lower timing constraint for higher frequency of outputs. 
+
+\subsubsection{Design Trade-offs}
+
+From Table~\ref{tab:lat-tp}, neither design is inherently better than the other. There are trade-offs between area, power, latency, and throughput and depening on the application, one design may be better suited for the task.  
+
+A designer should choose \texttt{mac\_pipe} when the application is limited by throughput or clock rate and can afford the extra area and power. That is the case for a long stream of MACs, where the one-cycle fill is paid once and then every later result uses the faster 1.21~ns period. The pipelined design is also the only option if higher frequency is the main performance metric.
+
+The unpipelined \texttt{mac} is the better choice when area, power, or single-result latency matters more than the small throughput increase. A 7.4\% gain in throughput may not justify 15.9\% more area and 21.6\% more power in a tight budget design and that it does not run continuously to utilize the extra throughput.
+
+
+%Q6
+\subsection{Potential for Deeper Pipelining}
+
+The \texttt{mac\_pipe} meets timing at 1.21~ns period, where the cirtical path is from \texttt{input0} to \texttt{reg1} as shown in Table~\ref{tab:max-freq}. This is the combinational $16\times 16$ multiply before the first pipeline register.
+
+\subsubsection{Multiplier Pipelining}
+
+Deeper pipelining the multiplier would help reach a higher clock frequency. The same multiplier path violates timing from 833.33~MHz onward in Table~\ref{tab:pipe-frequency-area-slack-path}. At the fastest period that meets timing, Table~\ref{tab:max-freq} still places the critical path on the combinational multiply from \texttt{input0} into \texttt{reg1}. An added pipeline register inside the multiply splits that path, so the critical path is shorter and the clock period can be shorter.
+
+With more pipeline registers in the multiplier stage, some control signals must travel with their product. The signals that need to be pipelined are \texttt{input\_valid}, \texttt{Q}, \texttt{init\_acc}, and \texttt{init\_value}. \texttt{input\_valid} is the control for a valid product, and \texttt{Q} is the operand applied to that product later in the pipeline, so both signals need to reach \texttt{reg1} with their product. Similarly, \texttt{init\_acc} and \texttt{init\_value} must be delayed to ensure proper \texttt{reg2} accumulator initialization. Otherwise, \texttt{init\_acc} may arrive too early and overwrite previously accumulated values. 
+
+
+Copntrols signal such as \texttt{clk} and \texttt{reset} are global connections shared by all registers, so they do not need to be pipelined. \texttt{input0} and \texttt{input1} are inputs to the pipelined multiplier and can stay combinational. \texttt{accum} and \texttt{next\_accum} use the pipeline output and can be assigned regardless of pipleined stages.
+
+\subsubsection{Adder Pipelining}
+
+Pipelining the adder is another possible way to potentially improve the frequency of the design. However, it is not necessary if bottleneck is in the multiplier stage, attempts to pipeline the adder would not improve the critical path. Instead, it would only add more area and power to the design. Pipelining the adder would only be a good idea if the critical path is in the accumulator stage. 
+
+
+%Q7
+\subsection{Variable Parameter Synthesis Results}
+The pipelined \texttt{mac\_pipe} was synthesized again with \texttt{WIDTH} and \texttt{ACCW} changed one at a time. Each run records where the critical path lands and the highest clock frequency that still meets timing. In theory, increasing \texttt{WIDTH} may shift the critical path toward the multiply stage, and increasing \texttt{ACCW} may shift it toward the adder and accumulator stage, depending on the relative parameter sizes and how synthesis implements each block.
+% how changing WIDTH and ACCW affects the critical path location and maximum clock frequency of your pipelined MAC module
+
+%Q7
+\subsubsection{Accumulator Width (ACCW)}
+% First, do a set of experiments where you set WIDTH=12 and synthesize three designs with ACCW=24, 48, 
+% and 64
+% Do  the  clock  frequency  and  critical  path  location  change  as  ACCW  changes? 
+
+With \texttt{WIDTH=12} held fixed, increasing \texttt{ACCW} changes both where timing closes and how tight the clock can be. At \texttt{ACCW=24} the path stays entirely inside \texttt{reg2}, from \texttt{out\_accum\_reg[1]} to \texttt{out\_accum\_reg[7]}, and the shortest MET period is 0.52~ns. At 48 and 64 the limit moves to the sum across pipeline stages, from \texttt{reg1/out\_product\_reg[23]} into deeper \texttt{reg2/out\_accum\_reg} bits, and the MET period rises to 0.64~ns and 0.70~ns. Wider accumulation therefore lengthens the adder carry chain and pulls the critical cone out of the accumulator register file alone.
+
+%Q7
+\subsubsection{Numerical-Bit Width (WIDTH)}
+% Next, do a new set of experiments where you set ACCW=48 and synthesize three designs with WIDTH=8, 
+% 16, 24.
+
+% Do  the  clock  frequency  and  critical  path location change  when 
+% WIDTH changes?
+
+With \texttt{ACCW=48} held fixed, increasing \texttt{WIDTH} does not move the critical path to the combinational multiply at \texttt{input0} and \texttt{input1}; every run still closes from a \texttt{reg1/out\_product\_reg} bit into \texttt{reg2/out\_accum\_reg}, because the product is already registered before the add. The minimum MET period changes only slightly, from 0.65~ns at \texttt{WIDTH=8} to 0.60~ns at 16 and 0.61~ns at 24, as a wider product changes which \texttt{reg1} bit feeds the limiting carry into \texttt{reg2} without opening a new multiplier-dominated cone at these sizes.
+
+\subsubsection{Scaling Behavior}
+% Explain what you see and what you learn from it. You should expect to see differences in the scaling behavior of WIDTH and ACCW. 
+
+% Explain why they behave differently. In your explanation, account for the shift­and­saturate logic on the output path as well as the multiplier and adder.
+
+The two sweeps therefore scale timing differently. \texttt{ACCW} widens the accumulator and the \texttt{out\_product + post\_accum} add directly, which moves the reported path from a \texttt{reg2}-only loop to a \texttt{reg1}-to-\texttt{reg2} cone and costs roughly 0.18~ns of period across the three values tested. \texttt{WIDTH} widens the multiply that feeds \texttt{reg1}, but with a two-stage \texttt{mac\_pipe} the synthesis report at \texttt{ACCW=48} still times the registered product into the fixed-width accumulator, so the path class stays the same and the period moves by only about 0.05~ns. In neither sweep does the shift-and-saturate logic on \texttt{out} appear as the path start or end; the adder and accumulator limit the clock before that output stage does.
+
+%Q8
+\subsubsection{Accumulator Overflow}
+
+
+The value stored in the accumulator may overflow when the \texttt{ACCW}-bit register cannot represent the accumulated results of multiple MAC operations.
+
+Assume \texttt{WIDTH = 5} and \texttt{ACCW = 16}. Multiplying two signed 5-bit operands produces a 10-bit product. However, the actual operand range is $[-16,15]$, making the maximum positive product $(-16)(-16)=256$. Then the 16-bit accumulator can store a signed integer in the range $[-32768,32767]$. The accumulator can also be initialized to a signed 5-bit value, from $-16$ to $+15$. For the worst-case positive accumulation, the initial value is $15$ and each product is $256$. Then we can express the max numbers of accumulation of the max product as 
+
+\[
+15+256N\leq32767,
+\]
+
+Where \(N\) is the number of MAC operations that can be performed without overflowing the accumulator. Solving for \(N\) and taking the floor gives, 
+
+\[
+N \leq \left\lfloor\frac{32767-15}{256}\right\rfloor = \boxed{127}.
+\]
+
+At the 128th accumulation the accumulator would have to contain $32783$, which exceeds the signed 16-bit maximum of $32767$ of the 16-bit accumulator. In the negative direction the worst case starts from $-16$ and each product is $(-16)\times 15=-240$. Solving for \(N\) and taking the floor gives, 
+
+
+\[
+N \leq \left\lfloor\frac{-32768+16}{-240}\right\rfloor = \boxed{136}.
+\]
+
+After 136 accumulations the value is $-32656$, which still fits; the 137th reaches $-32896$ and overflows. Since the positive bound fails first, the accumulator is guaranteed for up to 127 MAC operations before overflow occurs. Any additional MAC operation may overflow in the worst-case positive-direction scenario. 
+
+%if the value stored in the accumulator grows large enough, it will overflow. That is, ACCW bits may not be enough to store the resulting number.
+
+% Assume WIDTH=5 and ACCW=16. What is the maximum number of MACs your system could perform while guaranteeing that the accumulator cannot overflow?
+
+% what is the largest magnitude number you could produce on the multiplier’s output? Then, how many accumulations would it take for that number to produce an overflow in the accumulator? 
+
+% Don’t forget that our values are all signed integers, and  don’t  forget  that  the  accumulator  can  be  initialized  to  a  signed  WIDTH­bit  number.  Show  your reasoning and justify your answer.
+\section{Input Memory Design}
+
+\subsection{Control Logic and Operation}
+% This part of the project required you to deisng a signficant amount of control logic that interacts with the AXI-Stream interface, the memories, the S, B, and Q registers, and the inputs_loaded and compute_finsihed signals. 
+
+% Carefully and thoroughly explain how this module works, especially your control logic. 
+
+%Your documentation should allow the reader to fully understand how your input_mems module works (and any submodule) without looking at the code.
+
+% The \texttt{input\_mems} module loads one image from the AXI-Stream interface and then holds \(S\), \(B\), and \(Q\) while the compute side reads \(W\) and \(X\). A four-state FSM orders that work: \texttt{input\_W}, \texttt{input\_B}, \texttt{input\_X}, and \texttt{input\_loaded}. The write address comes from a \texttt{counter}. Each matrix is a single-port \texttt{memory}, with \(K \times K\) words for \(W\) and \(R \times C\) words for \(X\). The write and the address increment share the same rising edge, so the address presented on an accepted beat is the row written on that beat.
+
+% Reset returns the FSM to \texttt{input\_W} and clears \texttt{check\_once}. The first cycle on which \texttt{AXIS\_TVALID} is high samples \texttt{AXIS\_TUSER} and sets \texttt{check\_once}. \texttt{AXIS\_TREADY} is low for that cycle, so the beat is not stored. Bit 0 of \texttt{TUSER} is \texttt{new\_W}, the following field is \(S\), and the next seven bits are \(Q\). \(S\) and \(Q\) are captured only when \texttt{new\_W} is 1. When \texttt{new\_W} is 0, the next state is \texttt{input\_X}, and the \(W\), \(B\), \(S\), and \(Q\) already stored are kept.
+
+% With \texttt{new\_W} = 1, \texttt{input\_W} raises \texttt{AXIS\_TREADY} and writes one row-major \(W\) value on each accepted beat. The counter advances only when \texttt{AXIS\_TVALID} and \texttt{AXIS\_TREADY} are both high. On the beat where the address equals \(K^{2}-1\), the counter is cleared and the next state is \texttt{input\_B}. That state is a single handshake. The accepted word is stored as the signed bias \(B\), and the next state is \texttt{input\_X}.
+
+% \texttt{input\_X} writes the \(X\) matrix in the same way, one row-major value per accepted beat, for \(R \cdot C\) beats. The last beat clears the counter and moves the FSM to \texttt{input\_loaded}. In that state \texttt{AXIS\_TREADY} is low and \texttt{inputs\_loaded} is high, so \(S\), \(B\), and \(Q\) hold while the memories are read. The address mux then selects \texttt{X\_read\_addr} and \texttt{W\_read\_addr}. Each read is registered, so \texttt{X\_data} and \texttt{W\_data} are the locations addressed on the previous clock. The shared port keeps a load write and a compute read in different states. When \texttt{compute\_finished} is high, \texttt{check\_once} is cleared and the next state is \texttt{input\_W}, which starts the next image.
+
+\subsection{Load Cycle Efficiency}
+% The number of cycles required by this module is largely determined by:
+% • the parameters (R, C, K)
+% • whether this input set has new_W==1 or new_W==0
+% • how the testbench asserts AXIS_TVALID
+% However, there are places where you as the designer could make choices that affect the number of
+% cycles required by your module. For example, if your system unnecessarily sets AXIS_TREADY to 0, or
+% it adds extra cycles of delay between steps, the system will be less efficient.
+% One way to quantify this is to measure how long your system takes to complete a task. Run a
+% simulation where you set WIDTH=10, R=15, C=13, K=7, and INPUT_TVALID_PROB=1. When new_W==1,
+% the testbench will begin by feeding in the 𝐾2 = 49 values of 𝑊, then the value of 𝐵, then the
+% 𝑅 × 𝐶 = 15 × 13 = 195 values of 𝑋. In other tests where new_W==0, the system will simply feed in
+% the 𝑅 × 𝐶 = 195 values of 𝑋.
+
+% The loader cycle count depends on \(R\), \(C\), and \(K\), on whether \texttt{new\_W} is 1 or 0, and on how often the testbench asserts \texttt{AXIS\_TVALID}. Design choices also matter: holding \texttt{AXIS\_TREADY} low when a beat could be accepted, or inserting idle cycles between FSM steps, adds cycles without changing the matrices being loaded. To measure that cost, \texttt{input\_mems} was simulated with \texttt{WIDTH=10}, \(R=15\), \(C=13\), \(K=7\), and \texttt{INPUT\_TVALID\_PROB}=1, counting from the first cycle \texttt{AXIS\_TREADY} is high until \texttt{inputs\_loaded} rises. With \texttt{new\_W}=1 the stream delivers \(K^{2}=49\) values of \(W\), then \(B\), then \(R \cdot C = 195\) values of \(X\); with \texttt{new\_W}=0 it delivers only the 195 values of \(X\) while reusing the stored \(W\), \(B\), \(S\), and \(Q\).
+% Simulate this design in QuestaSim’s waveform view and count the number of cycles between when
+% your design sets AXIS_TREADY to 1 and when it sets inputs_loaded to 1. Do this for a few sets of
+% inputs where new_W==1 and a few sets of inputs where new_W==0, and record the number of cycles in
+% your report.
+% Hint: you can view the amount of simulated time that passes in the waveform and then divide it by
+% 10ns to get the number of simulated clock cycles. In your report, give this cycle count for both new_W
+% of 0 and 1. Or, you could write a testbench (or modify the existing testbench) to measure this for you.
+% 13
+% In the report, quantify how efficient your system is with respect to the number of clock cycles by
+% computing the following ratios:
+% • When new_W==1, use efficiency = 𝐾⋅𝐾+1+𝑅⋅𝐶
+% cycles
+% • When new_W==0, use efficiency = 𝑅⋅𝐶
+% cycles
+% In these metrics, 1.0 is perfectly efficient; a good implementation will be close to this. Report both
+% metrics and the data you collected.
+% If your efficiency number is not close to 1, where could your logic be improved?
+% R = 15, C = 13, K = 7
+% new_W = 1: 15(13) + 7(7) + 1 = 245 cycles  // 1 additional cycle to store B value
+% 10\,ns/cycle => 2450\,ns for perfect efficiency
+% new_W = 0: 15(13) = 195 cycles
+% 10\,ns/cycle => 1950\,ns for perfect efficiency
+% new_W = 1:
+% AXIS_TREADY = 15\,ns, inputs_loaded = 2465\,ns, diff = 2450\,ns
+% AXIS_TREADY = 12275\,ns, inputs_loaded = 14725\,ns, diff = 2450\,ns
+% AXIS_TREADY = 16695\,ns, inputs_loaded = 19145\,ns, diff = 2450\,ns
+% new_W = 0:
+% AXIS_TREADY = 4435\,ns, inputs_loaded = 6385\,ns, diff = 1950\,ns
+% AXIS_TREADY = 8355\,ns, inputs_loaded = 10305\,ns, diff = 1950\,ns
+% AXIS_TREADY = 38795\,ns, inputs_loaded = 40745\,ns, diff = 1950\,ns
+
+The number of clock cycles required for the module to load input values from the AXI-Stream interface quantify its loading efficiency. The theoretical minimum number of cycles is primarily determined by the design parameters \((R,C,K)\), the testbench input sequence (\texttt{new\_W} equal to either 1 or 0), and the frequency with which \texttt{AXIS\_TVALID} is asserted. These factors establish the minimum number of cycles required to complete a memory load. Beyond these input-dependent constraints, the module's architecture can further improve loading efficiency by minimizing unnecessary stalls and maximizing the assertion of \texttt{AXIS\_TREADY}. Ideally, the module should keep \texttt{AXIS\_TREADY} continuously asserted to allow the case when \texttt{AXIS\_TVALID} is always high, enabling uninterrupted AXI-Stream transfers without introducing additional idle cycles. Therefore, loading efficiency can be determined by measuring the total number of clock cycles used to complete a full memory load and comparing it against the theoretical minimum.
+
+\subsubsection{Perfect Efficiency Equation}
+The input stream is a sequence of AXI-Stream transfers. One value is accepted on each clock cycle on which both \texttt{AXIS\_TVALID} and \texttt{AXIS\_TREADY} are high. When \texttt{new\_W}=1, the stream contains \(K^{2}\) weights, followed by one bias and \(RC\) inputs. When \texttt{new\_W}=0, the stream contains only the \(RC\) inputs, and the weights and bias already stored are reused. The theoretical minimum number of clock cycles, \(N\), is therefore the number of values in that stream:
+
+\[
+N(\texttt{new\_W}) =
+\begin{cases}
+K^{2} + 1 + RC, & \texttt{new\_W} = 1, \\
+RC, & \texttt{new\_W} = 0.
+\end{cases}
+\]
+
+Let \(M\) denote the measured number of clock cycles.
+The count starts when \texttt{AXIS\_TREADY} is first asserted and ends when \texttt{inputs\_loaded} is asserted.
+Loading efficiency \(e\) is the ratio of the minimal cycle count to \(M\):
+
+\[
+e(\texttt{new\_W}) =
+\begin{cases}
+\dfrac{N(1)}{M}, & \texttt{new\_W} = 1, \\[6pt]
+\dfrac{N(0)}{M}, & \texttt{new\_W} = 0.
+\end{cases}
+\]
+
+An efficiency of 1.0 indicates that the measured cycle count matches the theoretical minimum. In this case, every data value is accepted on consecutive clock cycles, with no additional idle cycles between transfers.
+
+\subsubsection{Simulation}
+A simulation was performed with \texttt{WIDTH=10}, \(R=15\), \(C=13\), \(K=7\), and \texttt{INPUT\_TVALID\_PROB}=1, ensuring that \texttt{AXIS\_TVALID} remains continuously high.
+
+The load interval was measured using QuestaSim waveforms with a 10\,ns clock period. Measurement begins at the first rising edge where \texttt{AXIS\_TREADY} is high and ends when \texttt{inputs\_loaded} is asserted. The initial cycle used to sample \texttt{AXIS\_TUSER}, during which \texttt{AXIS\_TREADY} is low, is excluded. Three independent measurements were recorded for each \texttt{new\_W} configuration at different offsets within a longer simulation run.
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \begin{tabular}{crrrrrr}
+        \toprule
+        \textbf{Input mode} &
+        \textbf{\texttt{AXIS\_TREADY} (ns)} &
+        \textbf{\texttt{inputs\_loaded} (ns)} &
+        \textbf{\(\Delta t\) (ns)} &
+        \(\boldsymbol{N}\) &
+        \(\boldsymbol{M}\) &
+        \(\boldsymbol{e}\) \\
+        \midrule
+        \multirow{3}{*}{\texttt{new\_W}\,=\,1}
+            & 15    & 2465  & 2450 & 245 & 245 & 1.00 \\
+            & 12275 & 14725 & 2450 & 245 & 245 & 1.00 \\
+            & 16695 & 19145 & 2450 & 245 & 245 & 1.00 \\
+        \midrule
+        \multirow{3}{*}{\texttt{new\_W}\,=\,0}
+            & 4435  & 6385  & 1950 & 195 & 195 & 1.00 \\
+            & 8355  & 10305 & 1950 & 195 & 195 & 1.00 \\
+            & 38795 & 40745 & 1950 & 195 & 195 & 1.00 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Load-cycle measurements for \texttt{input\_mems} (\(R=15\), \(C=13\), \(K=7\), \texttt{INPUT\_TVALID\_PROB}=1, 10\,ns clock).}
+    \label{tab:input-mems-efficiency}
+\end{table}
+
+As summarized in Table~\ref{tab:input-mems-efficiency}, all three trials with \texttt{new\_W}=1 span 2450\,ns, equivalent to 245 clock cycles at a 10\,ns clock period. This matches the theoretical minimum and results in perfect loading efficiency. Similarly, all three trials with \texttt{new\_W}=0 span 1950\,ns, equivalent to 195 clock cycles, also achieving perfect efficiency. Therefore the \texttt{input\_mems} is perfectly efficient for both input modes.
+
+\subsection{Synthesis Results}
+% for the part2 submision above you synthesized the design with parameters
+% width = 24, R=9, C=8, K=4
+% Width=10, R=15, C=13, K=7
+% For each set of parameters, report the clock frequency, area, power, and critical path location. Carefully explain each design's critical path. Don't just list its start and end points; explain what logic is included in the path and what it means. Does the critical path locatiion change between these two designs? Explain why or why not.
+
+\texttt{input\_mems} was synthesized for the two required parameter sets. Each period in Table~\ref{tab:input-mems-syn} is the shortest clock that still meets timing. Frequency is \(1/T\). Area is the total cell area. Power is the sum of dynamic and leakage power.
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{rrrrrrrrll}
+        \toprule
+        \textbf{\texttt{WIDTH}} &
+        \textbf{\(R\)} &
+        \textbf{\(C\)} &
+        \textbf{\(K\)} &
+        \textbf{Period (ns)} &
+        \textbf{Freq.\ (MHz)} &
+        \textbf{Area ($\mu$m$^2$)} &
+        \textbf{Power (mW)} &
+        \textbf{Path start} &
+        \textbf{Path end} \\
+        \midrule
+        24 & 9  & 8  & 4 & 0.77 & 1298.70 & 15833.92 & 16.50 &
+        \texttt{state\_reg[0]} & \texttt{X\_memory/data\_out\_reg[2]} \\
+        10 & 15 & 13 & 7 & 0.83 & 1204.82 & 18488.06 & 19.79 &
+        \texttt{state\_reg[0]} & \texttt{X\_memory/data\_out\_reg[2]} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Minimum-period synthesis of \texttt{input\_mems}. Both runs report slack (MET) of 0.00~ns.}
+    \label{tab:input-mems-syn}
+\end{table}
+
+Both critical paths in Table~\ref{tab:input-mems-syn} start at \texttt{state\_reg[0]}.
+They end at \texttt{X\_memory/data\_out\_reg[2]}.
+
+\texttt{state\_reg[0]} is one bit of the load FSM. It drives one gate and a 2-to-1 mux that selects an address bit of \texttt{X\_memory}. The memory is built from standard cells, so the rest of the path is the address decode that selects one stored word and captures it in \texttt{data\_out\_reg}, the cycle on which \texttt{X\_data} is valid. The endpoint stays on that same output bit when the \(X\) memory grows from \(9 \times 8 = 72\) words to \(15 \times 13 = 195\) words. The deeper decoder lengthens the read, so the minimum period increases from 0.77~ns to 0.83~ns and the address bit on the path changes from \texttt{addr[1]} to \texttt{addr[2]}. Area and power increase with the larger memory.
+
+\section{2D Convolution Design}
+
+\subsection{System Architecture and Control}
+% This part of the project require you to design a significant amount of control logic that interacts with the existing modules. Carefully and thoroughly document how your top-level system works, especially your control logic. Your documentation should allow the reader to fully understand how it works without looking at the code. 
+
+% \texttt{Conv} computes one image by passing it through four blocks. \texttt{input\_mems} loads \(W\), \(B\), and \(X\) and presents \(S\), \(B\), \(Q\), \texttt{X\_data}, and \texttt{W\_data}. \texttt{control} walks the windows and produces the read addresses together with \texttt{init\_acc}, \texttt{input\_valid}, and \texttt{y\_valid}. \texttt{mac\_pipe} multiplies one pair per cycle and accumulates the product. \texttt{fifo\_out} stores each finished window, and its ready signal is returned to \texttt{control} as \texttt{stall\_bar}.
+
+% While \texttt{inputs\_loaded} is low, \texttt{control} stays in \texttt{idle} and no address is issued. On the first \texttt{input\_loaded} cycle the idle state asserts \texttt{init\_acc} and leaves \texttt{input\_valid} low, so the accumulator loads \(B\) before any product of this image is added. The next state is \texttt{next\_window}.
+
+% Each window is \(K^{2}\) taps, issued one per clock. \texttt{next\_window} issues the first tap, with \texttt{input\_valid} high, \texttt{X\_read\_addr} at the window origin, and \texttt{W\_read\_addr} at 0. The same cycle chooses the next origin. The column origin advances by \(S\). If that origin plus \(K\) still lies inside \(C\), the next window is one stride to the right and its address is the current origin plus \(S\). If that window would leave the row, and the next row origin plus \(K\) still lies inside \(R\), the next window starts \(S\) rows down, at the current row base plus \(S \cdot C\). If neither placement fits, the window just issued is the last one in the image.
+
+% \texttt{this\_window} issues the remaining taps. Both address counters increment when \texttt{input\_valid} and \texttt{stall\_bar} are high. One slice of the window is \(K\) consecutive \(X\) addresses. At the end of a slice the \(X\) counter is loaded with the address one image row lower, a step of \(C\), while the \(W\) counter continues. The \(K\) rows of a window are therefore \(C\) addresses apart.
+
+% The tap on which \texttt{W\_read\_addr} equals \(K^{2}-1\) closes the window. \texttt{y\_valid} is high for that cycle and the \(W\) counter returns to 0. On the last window the \(X\) counter is cleared, \texttt{memory\_fetched} is asserted, and \texttt{control} returns to \texttt{idle}. \texttt{memory\_fetched} drives \texttt{compute\_finished}, so \texttt{input\_mems} returns to \texttt{input\_W}. On any earlier window the \(X\) counter is loaded with the next origin and the state enters \texttt{load\_stall}.
+
+% \texttt{load\_stall} is one cycle with \texttt{input\_valid} low and \texttt{init\_acc} high. The counters hold, and the accumulator is set back to \(B\) before the next window, because \texttt{init\_acc} has priority over an addition in \texttt{mac\_pipe}. The following state is \texttt{next\_window}.
+
+% \texttt{stall\_bar} is the input ready of \texttt{fifo\_out}. While it is low, \texttt{control} holds its state and both address counters, and the walk resumes on the same tap. The loader does not receive \texttt{stall\_bar}, so a full output FIFO does not pause a load.
+
+% The memory read is registered, so \(X\) and \(W\) for an address issued on one cycle are valid on the next. \texttt{input\_valid} is delayed by that same cycle before it reaches \texttt{mac\_pipe}, and \texttt{init\_acc} is delayed one stage further so the bias load lines up with the accumulator. \texttt{y\_valid} is delayed through the MAC pipeline, and the FIFO is written when that window's shifted and saturated sum is on \texttt{out}. The FIFO depth is \(C-K+1\), which holds one output row at stride 1. While the consumer accepts every beat, the FIFO stays ready and \texttt{stall\_bar} stays high.
+
+\subsection{Convolution Cycle Equations and Bottlenecks}
+% In Part 2, you wrote equations that described the number of cycles that the input_mems module
+% requires (given R, C, and K) when new_W==0 and new_W==1.
+% Now, you should use your understanding of your system to write equations to describe the number
+% of cycles for the entire convolution operation. (Again, you will have one equation for new_W==0 and
+% one for new_W==1.) Your equations should reflect the best-case number of cycles between when your
+% system starts receiving inputs and when it is done with that computation and ready to receive a new
+% set of inputs (where “best case” implies that INPUT_TVALID and OUTPUT_TREADY are always 1).
+
+%Note
+% that your equations here will depend on 𝑆 as well as on 𝑅, 𝐶, and 𝐾. Formulate your answer based on
+% your understanding of your design, and then run simulations to verify your equations.
+% Based on your equations, is your system’s performance limited by any one phase of execution? For
+% example, if your input loading time is much higher than the compute time, this shows that the input
+% loading time limits your speed much more than computation. On the other hand, if the system spends
+% most of its time doing MAC operations on data, then the computational unit is the limiting factor. If
+% the times are close to balanced, then this shows your system’s performance is highly dependent on
+% both of them. Importantly, keep in mind that this answer can change based on the values of 𝑅, 𝐶, 𝐾,
+% and 𝑆. In other words, you may find you are limited by one factor when they are small, and another
+% when they are large.
+% Justify and explain your answers. Your answers to this question will be important in Part 4 of the
+% project
+
+% With \texttt{INPUT\_TVALID} and \texttt{OUTPUT\_TREADY} held at 1, the loader accepts a value on every ready cycle and \texttt{stall\_bar} stays high for the whole image. The count runs from the \texttt{TUSER} sample through the cycle that asserts \texttt{memory\_fetched}. On the following cycle \texttt{input\_mems} is back in \texttt{input\_W} and can accept another image.
+
+% The load portion is \(N_{W=1}\) or \(N_{W=0}\) from the input-memory count. The number of windows issued after that load is
+% \[
+% N_{r} = \left\lfloor \frac{R-K}{S} \right\rfloor + 1, \qquad
+% N_{c} = \left\lfloor \frac{C-K}{S} \right\rfloor + 1, \qquad
+% N_{w} = N_{r} N_{c}.
+% \]
+% Each window takes \(K^{2}\) tap cycles. The first window is preceded by the idle cycle that loads \(B\), and every later window is preceded by one \texttt{load\_stall} cycle. There is no stall after the last window, so that extra cycle occurs once per window:
+% \[
+% N_{\mathrm{compute}} = N_{w}(K^{2}+1).
+% \]
+% The image totals are therefore
+% \[
+% N_{W=1} = RC + K^{2} + 2 + N_{w}(K^{2}+1),
+% \]
+% \[
+% N_{W=0} = RC + 1 + N_{w}(K^{2}+1).
+% \]
+
+% The load and the compute of one image run one after the other, so the larger term is the one that limits the image. \(N_{w}\) grows with \((R/S)(C/S)\) and each window costs about \(K^{2}\) cycles, while the load grows with \(RC\). For \(S = 1\) and a \(K\) that leaves many window origins, the compute term is larger. With \(R = 9\), \(C = 8\), \(K = 5\), and \(S = 1\), \(N_{w} = 20\) and the compute takes 520 cycles against a new-\(W\) load of 99. With \(R = 16\), \(C = 17\), \(K = 9\), and \(S = 1\), \(N_{w} = 72\) and the compute takes 5904 cycles against a load of 355. In both cases the time spent issuing MACs is the limit.
+
+% That balance changes with the parameters. A single window costs only \(K^{2}+1\) compute cycles, and the load \(RC + K^{2} + 2\) is larger for any legal image. A large stride reduces \(N_{w}\) in the same way. Setting \texttt{new\_W} to 0 removes the \(K^{2}+1\) weight and bias cycles from the load, which leaves the load even smaller unless \(N_{w}\) is already near one. Dense windows are therefore compute-limited, and an image that produces only a few windows is load-limited.
+
+The number of clock cycles for one convolution is set by \((R, C, K, S)\), by whether \texttt{new\_W} is 1 or 0, and by how often \texttt{AXIS\_TVALID} and \texttt{OUTPUT\_TREADY} are asserted. With both held at 1, the loader accepts a value on every ready cycle and \texttt{stall\_bar} stays high, so no extra stall is inserted between the load and the MAC walk. The count runs from the \texttt{TUSER} sample through the cycle that asserts \texttt{memory\_fetched}. On the next cycle the design can accept another image. The two phases run one after the other, so the longer phase limits the image.
+
+\subsubsection{Cycle Equation}
+The load length is the minimum from the previous section plus the \texttt{TUSER} sample that measurement omitted. When \texttt{new\_W}=1 that sample is followed by \(K^{2}\) weights, one bias, and \(RC\) inputs. When \texttt{new\_W}=0 only the \(RC\) inputs follow it. The windows issued after the load are
+\[
+N_{r} = \left\lfloor \frac{R-K}{S} \right\rfloor + 1, \qquad
+N_{c} = \left\lfloor \frac{C-K}{S} \right\rfloor + 1, \qquad
+N_{w} = N_{r} N_{c}.
+\]
+Each window takes \(K^{2}\) tap cycles. The first window is preceded by the idle cycle that loads the bias, and every later window is preceded by one \texttt{load\_stall} cycle, so the compute length is \(N_{w}(K^{2}+1)\). The best-case image length is
+\[
+C(\texttt{new\_W}) =
+\begin{cases}
+RC + K^{2} + 2 + N_{w}(K^{2}+1), & \texttt{new\_W} = 1, \\
+RC + 1 + N_{w}(K^{2}+1), & \texttt{new\_W} = 0.
+\end{cases}
+\]
+
+\subsubsection{Limiting Phase}
+\(N_{w}\) grows with \((R/S)(C/S)\) and each window costs about \(K^{2}\) cycles, while the load grows only with \(RC\). For \(S=1\) and many window origins, compute is larger. With \(R=9\), \(C=8\), \(K=5\), and \(S=1\), \(N_{w}=20\), so compute takes 520 cycles against a \texttt{new\_W}=1 load of 99. With \(R=16\), \(C=17\), \(K=9\), and \(S=1\), \(N_{w}=72\), so compute takes 5904 cycles against a load of 355. In both cases the MAC walk is the limit.
+
+That balance changes with the parameters. One window costs only \(K^{2}+1\) compute cycles, and the \texttt{new\_W}=1 load \(RC+K^{2}+2\) is larger for a single window. A large stride reduces \(N_{w}\) in the same way. \texttt{new\_W}=0 removes the weight and bias cycles from the load. Dense windows are therefore compute-limited, and an image that produces only a few windows is load-limited.
+
+\subsection{Maximum Clock Frequency and Critical Paths}
+% for the Part 3 submission, you synthesized the design with three sets of parameters:
+% • WIDTH=12, R=9, C=8, K=5
+% • WIDTH=18, R=9, C=8, K=5
+% • WIDTH=24, R=16, C=17, K=9
+% For each set of parameters, report the maximum clock frequency, minimum clock period, area, and
+% power. For each, describe where the critical path is in the design. (Make sure you explain the critical
+% path’s logic fully; don’t just list the start and end points.) If the different designs have meaningfully
+% different critical path locations, explain or speculate as to why the location changes. You only need to
+% report data for the smallest clock period you were able to find for each design.
+
+\texttt{Conv} was synthesized for the three required parameter sets. Each period in Table~\ref{tab:conv-syn} is the shortest clock that still meets timing. Frequency is \(1/T\). Area is the total cell area. Power is the sum of dynamic and leakage power.
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{rrrrrrrrll}
+        \toprule
+        \textbf{\texttt{WIDTH}} &
+        \textbf{\(R\)} &
+        \textbf{\(C\)} &
+        \textbf{\(K\)} &
+        \textbf{Period (ns)} &
+        \textbf{Freq.\ (MHz)} &
+        \textbf{Area ($\mu$m$^2$)} &
+        \textbf{Power (mW)} &
+        \textbf{Path start} &
+        \textbf{Path end} \\
+        \midrule
+        12 & 9  & 8  & 5 & 1.11 & 900.90  & 11733.53 & 7.76 &
+        \texttt{X\_memory/data\_out\_reg[1]} & \texttt{out\_product\_reg[22]} \\
+        18 & 9  & 8  & 5 & 1.32 & 757.58  & 17570.90 & 9.54 &
+        \texttt{X\_memory/data\_out\_reg[1]} & \texttt{out\_product\_reg[31]} \\
+        24 & 16 & 17 & 9 & 1.56 & 641.03  & 70223.47 & 39.84 &
+        \texttt{W\_memory/data\_out\_reg[11]} & \texttt{out\_product\_reg[34]} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Minimum-period synthesis of \texttt{Conv}. All three runs report slack (MET) of 0.00~ns. Path names omit the \texttt{axis\_in/} and \texttt{mac\_unit/reg1/} prefixes.}
+    \label{tab:conv-syn}
+\end{table}
+
+Every critical path ends in \texttt{mac\_unit/reg1}, the register that holds the product. A bit leaves a memory output register, partial products are formed, and a chain of full adders compresses them into one product bit that must meet the setup of \texttt{out\_product\_reg}. The accumulator is not on this path.
+
+For \texttt{WIDTH=12} and \texttt{WIDTH=18}, both with \(R=9\), \(C=8\), and \(K=5\), the path starts at the same register,
+\texttt{X\_memory/data\_out\_reg[1]}.
+The endpoint moves from bit 22 to bit 31 because the product is wider.
+
+For \texttt{WIDTH=24}, with \(R=16\), \(C=17\), and \(K=9\), the start moves to
+\texttt{W\_memory/data\_out\_reg[11]}
+and the endpoint to bit 34. The 24-bit multiply and the 81-word weight memory make a weight bit the longest path into the product register. The path is still a registered memory read into the multiplier. Area and power rise with that wider multiply and larger memory, from \(11734~\mu\mathrm{m}^{2}\) and 7.76~mW to \(70223~\mu\mathrm{m}^{2}\) and 39.84~mW.
+
+\subsection{Throughput Versus \texttt{TVALID} and \texttt{TREADY}}
+% Now, find the throughput of the second and third of the three designs you considered in question 3:
+% • WIDTH=18, R=9, C=8, K=5
+% • WIDTH=24, R=16, C=17, K=9
+% (All of the following questions will refer to these two designs.)
+% Find the throughput of each of the two designs under three different assumptions about testbench
+% parameters INPUT_TVALID_PROB and OUTPUT_TREADY_PROB: 0.1, 0.5, and 1. (That is, do three simula-
+% tions for each design, one where both _PROB parameters are 0.1, one where they are both 0.5, and one
+% where they are both 1.)
+% For each, record the number of clock cycles needed for 10,000 convolutions, as reported by the
+% testbench with the parameters set appropriately. Then use those cycle counts along with the clock
+% periods you found from synthesis to find the throughput in number of convolutions per second for
+% each design under the three assumptions of the _PROB parameters.
+
+% In your report, make a table like Table 1 that shows the cycle counts and computed throughputs for
+% all 6 scenarios (two designs with three sets of assumptions each). Make sure your tables include units
+% (here and in all questions).
+%
+Throughput is the number of convolutions completed per second. The testbench reports the cycle count \(M\) for 10{,}000 convolutions. With the minimum clock period \(T\) from Table~\ref{tab:conv-syn},
+\[
+\Theta = \frac{10000}{M T}.
+\]
+Design 1 uses \(T = 1.32\,\mathrm{ns}\) and Design 2 uses \(T = 1.56\,\mathrm{ns}\).
+
+The saved run is Design 2 with both probabilities equal to 1. It finishes 10{,}000 convolutions in 13{,}948{,}006 cycles, so
+\[
+\Theta = \frac{10000}{13948006 \times 1.56\,\mathrm{ns}} = 4.596 \times 10^{5}\,\mathrm{conv/s}.
+\]
+Only this run has been recorded. The other five cells stay blank until those simulations are run.
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \begin{tabular}{crrrr}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Design 1}} & \multicolumn{2}{c}{\textbf{Design 2}} \\
+        & \multicolumn{2}{c}{(\texttt{WIDTH=18}, \(R=9\), \(C=8\), \(K=5\))}
+        & \multicolumn{2}{c}{(\texttt{WIDTH=24}, \(R=16\), \(C=17\), \(K=9\))} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{TVALID/TREADY prob.} &
+        \textbf{Cycle count} &
+        \textbf{Throughput (conv/s)} &
+        \textbf{Cycle count} &
+        \textbf{Throughput (conv/s)} \\
+        \midrule
+        0.10 & --- & --- & --- & --- \\
+        0.50 & --- & --- & --- & --- \\
+        1.00 & --- & --- & 13{,}948{,}006 & \(4.596 \times 10^{5}\) \\
+        \bottomrule
+    \end{tabular}
+    \caption{Cycle count and throughput for 10{,}000 convolutions. Design 1 uses a 1.32\,ns clock and Design 2 uses a 1.56\,ns clock.}
+    \label{tab:tvalid-tready-part3}
+\end{table}
+% Table 1: Cycle counts and computed throughputs for Design 1 and Design 2 across three TVALID/
+% TREADY probabilities
+
+\subsection{Average Convolution Delay}
+% The average delay of a system is the average amount of time that elapses between when the system
+% starts a computation and when it finishes it. For the 6 scenarios evaluated in question 4, determine
+% the delay in seconds (or ms, μs, ns, etc., as appropriate). Use the cycle counts you determined in the
+% previous question and the clock period you determined in question 3. (Don’t forget that the cycle
+% counts reported in question 4 are for 10,000 convolutions; you need to find the average delay for a
+% single convolution). Report these delays in a table
+
+The average delay of one convolution is the time for the 10{,}000-convolution run divided by 10{,}000. With cycle count \(M\) and clock period \(T\),
+\[
+D = \frac{M}{10000}\,T.
+\]
+For the recorded Design 2 run, \(M = 13948006\) and the synthesized period is \(T = 1.56\,\mathrm{ns}\), so
+\[
+D = \frac{13948006}{10000} \times 1.56\,\mathrm{ns} = 2.176\,\mu\mathrm{s}.
+\]
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Design} &
+        \textbf{Prob.} &
+        \textbf{Cycles} &
+        \textbf{\(T\) (ns)} &
+        \textbf{\(D\) ($\mu$s)} \\
+        \midrule
+        \texttt{WIDTH=24}, \(R=16\), \(C=17\), \(K=9\) & 1.00 & 13{,}948{,}006 & 1.56 & 2.176 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Average delay of one convolution for the recorded Design 2 run.}
+    \label{tab:conv-delay}
+\end{table}
+
+\subsection{Energy per Convolution}
+% The synthesis tool gives you an estimate of the power of your system. Use the power obtained from
+% synthesis and the delays you computed in question 5 to determine the average energy your system
+% consumes per convolution for each of the six scenarios you have evaluated in the previous questions.
+% Report these values in a table.
+% Remember: energy is measured in joules. Power = energy per time. 1 Watt = 1 Joule / 1 second.
+
+Energy per convolution is the product of the synthesized power and the average delay. Design 2 draws \(P = 39.84\,\mathrm{mW}\) at the 1.56\,ns period, and \(D = 2.176\,\mu\mathrm{s}\), so
+\[
+E = PD = 39.84\,\mathrm{mW} \times 2.176\,\mu\mathrm{s} = 86.69\,\mathrm{nJ}.
+\]
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Design} &
+        \textbf{Prob.} &
+        \textbf{\(P\) (mW)} &
+        \textbf{\(E\) (nJ)} \\
+        \midrule
+        \texttt{WIDTH=24}, \(R=16\), \(C=17\), \(K=9\) & 1.00 & 39.84 & 86.69 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Energy per convolution for the recorded Design 2 run. Power is the synthesized total of dynamic and leakage power.}
+    \label{tab:conv-energy}
+\end{table}
+
+\subsection{Area--Delay Product}
+% A joint metric that combines the effects of area and speed in a single value is the area-delay product.
+% The area-delay product is found by multiplying the area of the system times its delay. (Since these
+% are both metrics that we want to minimize, lower area-delay products are better than higher ones.)
+% Calculate the area-delay product of your system under these six scenarios and report the results in a
+% table. Don’t forget to include units in your answer
+
+The area--delay product multiplies the synthesized cell area by the average delay. Design 2 has area \(A = 70223.47\,\mu\mathrm{m}^{2}\) and \(D = 2.176\,\mu\mathrm{s}\), so
+\[
+ADP = AD = 70223.47\,\mu\mathrm{m}^{2} \times 2.176\,\mu\mathrm{s} = 0.1528\,\mu\mathrm{m}^{2}\!\cdot\!\mathrm{s}.
+\]
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Design} &
+        \textbf{Prob.} &
+        \textbf{\(A\) ($\mu$m$^2$)} &
+        \textbf{\(ADP\) ($\mu$m$^2\cdot$s)} \\
+        \midrule
+        \texttt{WIDTH=24}, \(R=16\), \(C=17\), \(K=9\) & 1.00 & 70223.47 & 0.1528 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Area--delay product for the recorded Design 2 run. Area is the synthesized total cell area.}
+    \label{tab:conv-adp}
+\end{table}
+
+\section{Performance Optimizations}
+
+\subsection{Optimization Techniques and Rationale}
+% What techniques did you use to improve the performance of your system? Explain and document
+% your approach in detail and carefully describe how your optimized system works. Explain why you
+% chose these techniques. Do you believe they were effective? (This question is important, so make
+% sure you answer it fully.
+
+\subsection{Convolution Cycle Equations and Bottlenecks}
+% In Part 2, you wrote equations that described the number of cycles that the input_mems module
+% requires (given R, C, and K) when new_W==0 and new_W==1.
+% Now, you should use your understanding of your system to write equations to describe the number
+% of cycles for the entire convolution operation. (Again, you will have one equation for new_W==0 and
+% one for new_W==1.) Your equations should reflect the best-case number of cycles between when your
+% system starts receiving inputs and when it is done with that computation and ready to receive a new
+% set of inputs (where “best case” implies that INPUT_TVALID and OUTPUT_TREADY are always 1). Note
+% that your equations here will depend on 𝑆 as well as on 𝑅, 𝐶, and 𝐾. Formulate your answer based on
+% your understanding of your design, and then run simulations to verify your equations.
+% Based on your equations, is your system’s performance limited by any one phase of execution? For
+% example, if your input loading time is much higher than the compute time, this shows that the input
+% loading time limits your speed much more than computation. On the other hand, if the system spends
+% most of its time doing MAC operations on data, then the computational unit is the limiting factor. If
+% the times are close to balanced, then this shows your system’s performance is highly dependent on
+% both of them. Importantly, keep in mind that this answer can change based on the values of 𝑅, 𝐶, 𝐾,
+% and 𝑆. In other words, you may find you are limited by one factor when they are small, and another
+% when they are large.
+% Justify and explain your answers. Your answers to this question will be important in Part 4 of the
+% project
+
+\subsection{Maximum Clock Frequency and Critical Paths}
+% for the Part 3 submission, you synthesized the design with three sets of parameters:
+% • WIDTH=12, R=9, C=8, K=5
+% • WIDTH=18, R=9, C=8, K=5
+% • WIDTH=24, R=16, C=17, K=9
+% For each set of parameters, report the maximum clock frequency, minimum clock period, area, and
+% power. For each, describe where the critical path is in the design. (Make sure you explain the critical
+% path’s logic fully; don’t just list the start and end points.) If the different designs have meaningfully
+% different critical path locations, explain or speculate as to why the location changes. You only need to
+% report data for the smallest clock period you were able to find for each design.
+
+\subsection{Throughput Versus \texttt{TVALID} and \texttt{TREADY}}
+% Now, find the throughput of the second and third of the three designs you considered in question 3:
+% • WIDTH=18, R=9, C=8, K=5
+% • WIDTH=24, R=16, C=17, K=9
+% (All of the following questions will refer to these two designs.)
+% Find the throughput of each of the two designs under three different assumptions about testbench
+% parameters INPUT_TVALID_PROB and OUTPUT_TREADY_PROB: 0.1, 0.5, and 1. (That is, do three simula-
+% tions for each design, one where both _PROB parameters are 0.1, one where they are both 0.5, and one
+% where they are both 1.)
+% For each, record the number of clock cycles needed for 10,000 convolutions, as reported by the
+% testbench with the parameters set appropriately. Then use those cycle counts along with the clock
+% periods you found from synthesis to find the throughput in number of convolutions per second for
+% each design under the three assumptions of the _PROB parameters.
+
+% In your report, make a table like Table 1 that shows the cycle counts and computed throughputs for
+% all 6 scenarios (two designs with three sets of assumptions each). Make sure your tables include units
+% (here and in all questions).
+% 
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \begin{tabular}{crrrr}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Design 1}} & \multicolumn{2}{c}{\textbf{Design 2}} \\
+        & \multicolumn{2}{c}{(\texttt{WIDTH=18}, \texttt{R=9}, \texttt{C=8}, \texttt{K=5})}
+        & \multicolumn{2}{c}{(\texttt{WIDTH=24}, \texttt{R=16}, \texttt{C=17}, \texttt{K=9})} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{TVALID/TREADY prob.} &
+        \textbf{Cycle count} &
+        \textbf{Throughput (conv/s)} &
+        \textbf{Cycle count} &
+        \textbf{Throughput (conv/s)} \\
+        \midrule
+        0.10 & & & & \\
+        0.50 & & & & \\
+        1.00 & & & & \\
+        \bottomrule
+    \end{tabular}
+    \caption{Cycle count and throughput for 10{,}000 convolutions.}
+    \label{tab:tvalid-tready-part4}
+\end{table}
+% Table 1: Cycle counts and computed throughputs for Design 1 and Design 2 across three TVALID/
+% TREADY probabilities
+
+\subsection{Average Convolution Delay}
+% The average delay of a system is the average amount of time that elapses between when the system
+% starts a computation and when it finishes it. For the 6 scenarios evaluated in question 4, determine
+% the delay in seconds (or ms, μs, ns, etc., as appropriate). Use the cycle counts you determined in the
+% previous question and the clock period you determined in question 3. (Don’t forget that the cycle
+% counts reported in question 4 are for 10,000 convolutions; you need to find the average delay for a
+% single convolution). Report these delays in a table
+
+\subsection{Energy per Convolution}
+% The synthesis tool gives you an estimate of the power of your system. Use the power obtained from
+% synthesis and the delays you computed in question 5 to determine the average energy your system
+% consumes per convolution for each of the six scenarios you have evaluated in the previous questions.
+% Report these values in a table.
+% Remember: energy is measured in joules. Power = energy per time. 1 Watt = 1 Joule / 1 second.
+
+\subsection{Area--Delay Product}
+% A joint metric that combines the effects of area and speed in a single value is the area-delay product.
+% The area-delay product is found by multiplying the area of the system times its delay. (Since these
+% are both metrics that we want to minimize, lower area-delay products are better than higher ones.)
+% Calculate the area-delay product of your system under these six scenarios and report the results in a
+% table. Don’t forget to include units in your answer
+
+\subsection{Efficiency Versus the Part 3 Design}
+% . Your new design performs the same computation as your design in Part 3, but it should be faster,
+% and it likely will be larger and consume more power. In questions 6 and 7, you compared your
+% new design’s energy consumption and area-delay product with your Part 3 design. Based on these
+% metrics, would you say your speed-optimized design is more efficient or less efficient than your
+% previous design? Why
+
+\section{Appendix}
+% Include the six synthesis reports for parameter scaling along with the report.
+
+\end{document}
