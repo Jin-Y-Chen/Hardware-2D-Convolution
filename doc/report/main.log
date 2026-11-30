@@ -1,10 +1,9 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.10.7)  29 NOV 2026 05:22
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.10.7)  30 NOV 2026 04:30
 entering extended mode
- \write18 enabled.
- file:line:error style messages enabled.
+ restricted \write18 enabled.
  %&-line parsing enabled.
-**c:/Users/Jin/Documents/Github/Hardware-2D-Convolution/doc/report/main.tex
-(c:/Users/Jin/Documents/Github/Hardware-2D-Convolution/doc/report/main.tex
+**./main.tex
+(main.tex
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-09-09>
 (C:\Users\Jin\AppData\Local\Programs\MiKTeX\tex/latex/base\article.cls
@@ -357,6 +356,18 @@ Package xcolor Info: Model `HSB' substituted by `hsb' on input line 1370.
 Package xcolor Info: Model `Gray' substituted by `gray' on input line 1371.
 Package xcolor Info: Model `wave' substituted by `hsb' on input line 1372.
 )
+(C:\Users\Jin\AppData\Local\Programs\MiKTeX\tex/latex/transparent\transparent.s
+ty
+Package: transparent 2025-06-23 v1.6 Transparency with color stacks
+
+(C:\Users\Jin\AppData\Local\Programs\MiKTeX\tex/latex/transparent\transparent-n
+ometadata.sty
+Package: transparent-nometadata 2025-06-23 v1.6 Transparency via pdfTeX's color
+ stack (HO)
+
+(C:\Users\Jin\AppData\Local\Programs\MiKTeX\tex/latex/auxhook\auxhook.sty
+Package: auxhook 2019-12-17 v1.6 Hooks for auxiliary files (HO)
+)))
 (C:\Users\Jin\AppData\Local\Programs\MiKTeX\tex/latex/footmisc\footmisc.sty
 Package: footmisc 2025/05/09 v7.0b a miscellany of footnote facilities
 \FN@temptoken=\toks32
@@ -496,7 +507,9 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 84.
 )
 \Hy@SectionHShift=\skip75
-))
+)
+\reportparindent=\skip76
+)
 (C:\Users\Jin\AppData\Local\Programs\MiKTeX\tex/latex/l3kernel\l3backend-pdftex
 .def
 File: l3backend-pdftex.def 2026-09-09 L3 backend support: PDF output (pdfTeX)
@@ -603,103 +616,105 @@ Package hyperref Info: Option `pageanchor' set `true' on input line 39.
 \tf@toc=\write4
 \openout4 = `main.toc'.
 
- [2] [1
-
-]
-<figures/mac_freq_MHz_area_um2_MET.pdf, id=272, 361.35pt x 271.0125pt>
+ [2]
+<figures/mac_freq_MHz_area_um2_MET.pdf, id=338, 361.35pt x 271.0125pt>
 File: figures/mac_freq_MHz_area_um2_MET.pdf Graphic file (type pdf)
 <use figures/mac_freq_MHz_area_um2_MET.pdf>
 Package pdftex.def Info: figures/mac_freq_MHz_area_um2_MET.pdf  used on input l
-ine 114.
+ine 113.
 (pdftex.def)             Requested size: 276.9583pt x 207.72087pt.
-<figures/mac_freq_MHz_total_uw_MET.pdf, id=274, 361.35pt x 271.0125pt>
+ [1
+
+]
+<figures/mac_freq_MHz_total_uw_MET.pdf, id=345, 361.35pt x 271.0125pt>
 File: figures/mac_freq_MHz_total_uw_MET.pdf Graphic file (type pdf)
 <use figures/mac_freq_MHz_total_uw_MET.pdf>
 Package pdftex.def Info: figures/mac_freq_MHz_total_uw_MET.pdf  used on input l
-ine 154.
+ine 153.
 (pdftex.def)             Requested size: 276.9583pt x 207.72087pt.
- [2
-
- <./figures/mac_freq_MHz_area_um2_MET.pdf>] [3 <./figures/mac_freq_MHz_total_uw
-_MET.pdf>]
-<figures/mac_mac_pipe_freq_MHz_area_um2_MET.pdf, id=302, 361.35pt x 295.1025pt>
+ [2 <./figures/mac_freq_MHz_area_um2_MET.pdf> <./figures/mac_freq_MHz_total_uw_
+MET.pdf>] [3]
+<figures/mac_mac_pipe_freq_MHz_area_um2_MET.pdf, id=376, 361.35pt x 295.1025pt>
 
 File: figures/mac_mac_pipe_freq_MHz_area_um2_MET.pdf Graphic file (type pdf)
 <use figures/mac_mac_pipe_freq_MHz_area_um2_MET.pdf>
 Package pdftex.def Info: figures/mac_mac_pipe_freq_MHz_area_um2_MET.pdf  used o
-n input line 271.
+n input line 270.
 (pdftex.def)             Requested size: 276.9583pt x 226.18494pt.
 LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <8> not available
-(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 271.
- [4]
-<figures/mac_mac_pipe_freq_MHz_total_uw_MET.pdf, id=315, 361.35pt x 295.1025pt>
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 270.
+<figures/mac_mac_pipe_freq_MHz_total_uw_MET.pdf, id=380, 361.35pt x 295.1025pt>
 
 File: figures/mac_mac_pipe_freq_MHz_total_uw_MET.pdf Graphic file (type pdf)
 <use figures/mac_mac_pipe_freq_MHz_total_uw_MET.pdf>
 Package pdftex.def Info: figures/mac_mac_pipe_freq_MHz_total_uw_MET.pdf  used o
-n input line 316.
+n input line 315.
 (pdftex.def)             Requested size: 276.9583pt x 226.18494pt.
- [5 <./figures/mac_mac_pipe_freq_MHz_area_um2_MET.pdf> <./figures/mac_mac_pipe_
-freq_MHz_total_uw_MET.pdf>] [6] [7]
-<figures/mac_pipe_freq_MHz_total_uw_period_ns_MET.pdf, id=349, 481.8pt x 361.35
+ [4 <./figures/mac_mac_pipe_freq_MHz_area_um2_MET.pdf>] [5 <./figures/mac_mac_p
+ipe_freq_MHz_total_uw_MET.pdf>] [6] [7]
+<figures/mac_pipe_freq_MHz_total_uw_period_ns_MET.pdf, id=419, 481.8pt x 361.35
 pt>
 File: figures/mac_pipe_freq_MHz_total_uw_period_ns_MET.pdf Graphic file (type p
 df)
 <use figures/mac_pipe_freq_MHz_total_uw_period_ns_MET.pdf>
 Package pdftex.def Info: figures/mac_pipe_freq_MHz_total_uw_period_ns_MET.pdf  
-used on input line 494.
+used on input line 493.
 (pdftex.def)             Requested size: 276.9583pt x 207.725pt.
  [8 <./figures/mac_pipe_freq_MHz_total_uw_period_ns_MET.pdf>] [9]
-[10] [11] [12] [13]
+[10] [11] [12] [13] [14] [15] [16]
 LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <10.95> not available
-(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 941.
- [14] [15] (main.aux)
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 988.
+ [17] [18] (main.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-09-09>
  ***********
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 6B7EF71DA54B1E514ADAA3CB31FE73F6;8913.
+(rerunfilecheck)             Checksum: 7DC66244BCA394FCC13DAE3AEC0DC936;12033.
  ) 
 Here is how much of TeX's memory you used:
- 14716 strings out of 467392
- 234674 string characters out of 5406611
- 691253 words of memory out of 5000000
- 43803 multiletter control sequences out of 15000+600000
- 647527 words of font info for 84 fonts, out of 8000000 for 9000
+ 14817 strings out of 467392
+ 237536 string characters out of 5406611
+ 693446 words of memory out of 5000000
+ 43886 multiletter control sequences out of 15000+600000
+ 644789 words of font info for 75 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 79i,13n,82p,1242b,551s stack positions out of 10000i,1000n,20000p,200000b,200000s
- <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm09
-00.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ec
-rm0600.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
-0\ectt0800.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/d
-pi600\ectt1000.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/
-ec/dpi600\ecrm1000.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknap
-pen/ec/dpi600\ecbx1000.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/j
-knappen/ec/dpi600\ecrm0800.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfo
-ur/jknappen/ec/dpi600\ecbx0800.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/
-ljfour/jknappen/ec/dpi600\ectt1095.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts
-/pk/ljfour/jknappen/ec/dpi600\ecbx1095.pk> <C:\Users\Jin\AppData\Local\MiKTeX\f
-onts/pk/ljfour/jknappen/ec/dpi600\ecbx1200.pk> <C:\Users\Jin\AppData\Local\MiKT
-eX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1095.pk> <C:\Users\Jin\AppData\Local\
-MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1200.pk> <C:\Users\Jin\AppData\Lo
-cal\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx2488.pk> <C:\Users\Jin\AppDat
-a\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1440.pk><C:/Users/Jin/App
-Data/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/
-Jin/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cmextra/cmex8.pfb
-><C:/Users/Jin/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmm
-i10.pfb><C:/Users/Jin/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts
-/cm/cmmi8.pfb><C:/Users/Jin/AppData/Local/Programs/MiKTeX/fonts/type1/public/am
-sfonts/cmextra/cmmib8.pfb><C:/Users/Jin/AppData/Local/Programs/MiKTeX/fonts/typ
-e1/public/amsfonts/cm/cmr10.pfb><C:/Users/Jin/AppData/Local/Programs/MiKTeX/fon
-ts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/Jin/AppData/Local/Programs/MiKTe
-X/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/Jin/AppData/Local/Programs/
-MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/Jin/AppData/Local/Prog
-rams/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/Jin/AppData/Loc
-al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb>
-Output written on main.pdf (18 pages, 417619 bytes).
+ 79i,12n,82p,1179b,564s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm10
+95.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ec
+rm0900.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
+0\ecrm0600.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/d
+pi600\ectt0800.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/
+ec/dpi600\ectt1000.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/jknap
+pen/ec/dpi600\ecrm1000.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfour/j
+knappen/ec/dpi600\ecbx1000.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/ljfo
+ur/jknappen/ec/dpi600\ecrm0800.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts/pk/
+ljfour/jknappen/ec/dpi600\ecbx0800.pk> <C:\Users\Jin\AppData\Local\MiKTeX\fonts
+/pk/ljfour/jknappen/ec/dpi600\ectt1095.pk> <C:\Users\Jin\AppData\Local\MiKTeX\f
+onts/pk/ljfour/jknappen/ec/dpi600\ecbx1095.pk> <C:\Users\Jin\AppData\Local\MiKT
+eX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1440.pk> <C:\Users\Jin\AppData\Local\
+MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1095.pk> <C:\Users\Jin\AppData\Lo
+cal\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1200.pk> <C:\Users\Jin\AppDat
+a\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx2488.pk> <C:\Users\Jin\Ap
+pData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1440.pk><C:/Users/Jin
+/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Us
+ers/Jin/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cmextra/cmex8
+.pfb><C:/Users/Jin/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm
+/cmmi10.pfb><C:/Users/Jin/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
+onts/cm/cmmi8.pfb><C:/Users/Jin/AppData/Local/Programs/MiKTeX/fonts/type1/publi
+c/amsfonts/cm/cmr10.pfb><C:/Users/Jin/AppData/Local/Programs/MiKTeX/fonts/type1
+/public/amsfonts/cm/cmr6.pfb><C:/Users/Jin/AppData/Local/Programs/MiKTeX/fonts/
+type1/public/amsfonts/cm/cmr7.pfb><C:/Users/Jin/AppData/Local/Programs/MiKTeX/f
+onts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/Jin/AppData/Local/Programs/MiK
+TeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/Jin/AppData/Local/Progr
+ams/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb>
+Output written on main.pdf (21 pages, 429974 bytes).
 PDF statistics:
- 1057 PDF objects out of 1200 (max. 8388607)
- 85 named destinations out of 1000 (max. 500000)
- 418 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 1148 PDF objects out of 1200 (max. 8388607)
+ 102 named destinations out of 1000 (max. 500000)
+ 530 words of extra memory for PDF output out of 10000 (max. 10000000)
 

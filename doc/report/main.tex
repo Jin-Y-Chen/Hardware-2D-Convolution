@@ -54,15 +54,17 @@ Jin Yuan Chen\\[0.25em]
 \clearpage
 \pagenumbering{arabic}
 
-\section{Multiply Accumulate (MAC) Design}
+\section{Part 1: Multiply Accumulate (MAC) Design}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENTS IN THIS PART.
 
 Two versions of the MAC were implemented to compare the unpipelined and pipelined designs. Both the unpipelined \texttt{mac} and pipelined \texttt{mac\_pipe} designs use an accumulator register that updates its output on the rising edge of the clock. The primary difference between the two designs is the combinational multiply-add operation. In the unpipelined \texttt{mac}, the multiplication and addition are performed within a single combinational stage before the result is stored in the accumulator. In the pipelined \texttt{mac\_pipe}, the multiply-add operation is divided into two stages. The multiplier output and associated control signals are stored in an additional intermediate register before the addition is performed and the result is stored in the accumulator on the following clock cycle. Consequently, the pipelined design introduces an additional cycle of latency, requiring two clock cycles for an input to propagate to the accumulator output, compared with one cycle for the unpipelined design. However, the benefits of pipelining become apparent when considering the overall throughput and frequency of the system. 
 
 \subsection{Design Parameter}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 Both the \texttt{mac} and \texttt{mac\_pipe} designs were synthesized with \texttt{WIDTH = 16} and \texttt{ACCW = 48} across a range of clock frequencies. The analysis spans frequencies from a relatively low frequency of 10~MHz to a maximum of 1~GHz. At each frequency, the area, power, critical path location, and timing constraint of each design are evaluated.
 
-\clearpage
 \subsection{Combinational Synthesis Results}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 
 The unpipelined \texttt{mac} design was synthesized to determine the maximum achievable clock frequency with \texttt{WIDTH = 16} and \texttt{ACCW = 48}. The synthesis workflow was automated with scripts that write the configured design parameters and the synthesis script, before running synthesis on the remote CAD server. The generated synthesis report is filtered for key attributes, including area, power, and timing. For convenient data analysis, these attributes are stored in comma-separated value (CSV) files for every synthesis run. The tabular structure of the CSV files is well suited for Python plotting libraries, which were used to generate the graphs below. For more details on the automation workflow, refer to \texttt{scr/}. Only data points that \textbf{meet the timing constraint} are plotted in the graphs below.
 
@@ -218,6 +220,7 @@ In particular, there appears to be a tendency for the critical path to shift tow
 
 %Q2
 \subsection{Pipelined Synthesis Results}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 
 In a similar fashion, the pipelined \texttt{mac\_pipe} design was synthesized to determine the maximum achievable clock frequency with \texttt{WIDTH = 16} and \texttt{ACCW = 48}. The same automated scripts were used to collect and store the synthesis results in a CSV file. The resulting datasets for the unpipelined \texttt{mac} and pipelined \texttt{mac\_pipe} designs were then analyzed to compare their area, power, and timing performance. In terms of performance metric, the maximum achievable frequency was prioritized before considering tradeoff in area and power, whose relative importance depends on the target application. Only data points
 that meet the timing constraint are plotted in the graphs below.
@@ -387,6 +390,7 @@ Between 555.56~MHz and 714.29~MHz the critical path moves to the multiplier stag
 
 %Q3
 \subsection{Performance Comparison}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 
 Both the pipelined and unpipelined design MET the timing constraint at a maximum frequency of 769.23 MHz, corresponding to a period of 1.30 ns. However, the slack violation due to negative rounding indicates that the pipelined design was close to meeting the timing constraint at a period of 1.20 ns. A greater resolution of the clock period may capture a faster pipelined design. 
 
@@ -494,24 +498,21 @@ so a change in the target period changes both $t$ and the synthesized $P_\mathrm
     }
 \end{figure}
 
-The Energy trend as the integeral of the linear power plot in Figure~\ref{fig:pipe-energy} is not entirly constant. At very low frequency, where the constant leakage power is dominant, the energy cost is drastically high. This is from increasing period time that the leakage power does not compenstate, raising the energy product equation. Only at higher frequency of around 100 MHz and above, the energy cost is approximate constant from the linear relationship between dynamic power and frequency. If we just account for the dynamic power, the energy cost would be approximately constant with increasing frequency. The slight linear trend in energy can be attributed to the slight increase in area, contributing to total power at higher frequencies. 
+Energy in Figure~\ref{fig:pipe-energy} is power times the clock period, so it is not constant even though power rises linearly with frequency. At very low frequency the constant leakage power dominates, and the long period makes that energy cost high. From about 100~MHz upward, dynamic power is proportional to frequency, so the energy per cycle is nearly flat. Dynamic power alone would make the energy constant. The slight upward slope that remains comes from the small growth in area, which raises total power at higher frequencies.
 
 \subsubsection{Latency and Throughput}
 
-Latency is the time it takes for one unit input to be computed. This is the total time by the number of cycles an input must pass through the design. In case of the pipelined design, each input take two cycles to pass through two registers, resulting in a latency of two periods. The unpipelined design takes one cycle to for the input to pass through the design, resulting in a latency of one period. Then latency $L$ is
+Latency is the time for one input to reach the output. The pipelined design passes each input through two registers, so its latency is two periods. The unpipelined design takes one period. Latency is
 \[
 L = N_\mathrm{cyc}\,t,
 \]
-where $N_\mathrm{cyc}$ is the number of cycles and $t$ is the period for every cycle.
+where $N_\mathrm{cyc}$ is the number of cycles and $t$ is the clock period.
 
-Throughput is the number of outputs computed per unit time. If we disregard the fill time or the latency of the first input in the pipeline design, both the pipelined and unpipelined design will produce one output per cycle. Then throughput $F$ is just the inverse of the clock period of the design given by
-
+Throughput is the number of outputs per unit time. After the pipeline has filled, both designs produce one output per cycle, so throughput is the inverse of the clock period,
 \[
 F = \frac{1}{t},
 \]
-Where $F$ can also be interpreted as the amount of outputs per second or frequency of the clock. 
-
-Table~\ref{tab:lat-tp} shows the latency and throughput, defined above, along with the area and power of the pipelined and unpipelined design at the maximum MET timing constraint. 
+which is also the number of outputs per second. Table~\ref{tab:lat-tp} lists both quantities, with area and power, at the fastest period that meets timing. 
 
 \begin{table}[!htbp]
     \centering
@@ -549,6 +550,7 @@ The unpipelined \texttt{mac} is the better choice when area, power, or single-re
 
 %Q6
 \subsection{Potential for Deeper Pipelining}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 
 The \texttt{mac\_pipe} meets timing at 1.21~ns period, where the cirtical path is from \texttt{input0} to \texttt{reg1} as shown in Table~\ref{tab:max-freq}. This is the combinational $16\times 16$ multiply before the first pipeline register.
 
@@ -568,6 +570,7 @@ Pipelining the adder is another possible way to potentially improve the frequenc
 
 %Q7
 \subsection{Variable Parameter Synthesis Results}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 The pipelined \texttt{mac\_pipe} was synthesized again with \texttt{WIDTH} and \texttt{ACCW} changed one at a time. Each run records where the critical path lands and the highest clock frequency that still meets timing. In theory, increasing \texttt{WIDTH} may shift the critical path toward the multiply stage, and increasing \texttt{ACCW} may shift it toward the adder and accumulator stage, depending on the relative parameter sizes and how synthesis implements each block.
 % how changing WIDTH and ACCW affects the critical path location and maximum clock frequency of your pipelined MAC module
 
@@ -587,7 +590,9 @@ With \texttt{WIDTH=12} held fixed, increasing \texttt{ACCW} changes both where t
 % Do  the  clock  frequency  and  critical  path location change  when 
 % WIDTH changes?
 
-With \texttt{ACCW=48} held fixed, increasing \texttt{WIDTH} does not move the critical path to the combinational multiply at \texttt{input0} and \texttt{input1}; every run still closes from a \texttt{reg1/out\_product\_reg} bit into \texttt{reg2/out\_accum\_reg}, because the product is already registered before the add. The minimum MET period changes only slightly, from 0.65~ns at \texttt{WIDTH=8} to 0.60~ns at 16 and 0.61~ns at 24, as a wider product changes which \texttt{reg1} bit feeds the limiting carry into \texttt{reg2} without opening a new multiplier-dominated cone at these sizes.
+With \texttt{ACCW=48} held fixed, increasing \texttt{WIDTH} does not move the critical path to the combinational multiply at \texttt{input0} and \texttt{input1}.\\
+Every run still closes from a \texttt{reg1/out\_product\_reg} bit into \texttt{reg2/out\_accum\_reg}.
+The product is already registered before the add. The minimum MET period changes only slightly, from 0.65~ns at \texttt{WIDTH=8} to 0.60~ns at 16 and 0.61~ns at 24, as a wider product changes which \texttt{reg1} bit feeds the limiting carry into \texttt{reg2} without opening a new multiplier-dominated cone at these sizes.
 
 \subsubsection{Scaling Behavior}
 % Explain what you see and what you learn from it. You should expect to see differences in the scaling behavior of WIDTH and ACCW. 
@@ -630,24 +635,64 @@ After 136 accumulations the value is $-32656$, which still fits; the 137th reach
 % what is the largest magnitude number you could produce on the multiplier’s output? Then, how many accumulations would it take for that number to produce an overflow in the accumulator? 
 
 % Don’t forget that our values are all signed integers, and  don’t  forget  that  the  accumulator  can  be  initialized  to  a  signed  WIDTH­bit  number.  Show  your reasoning and justify your answer.
-\section{Input Memory Design}
+\section{Part 2: Input Memory Design}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENTS IN THIS PART.
+
+The list below names the parameters that set how \texttt{input\_mems} accepts one image and holds it for the convolution.
+\begin{itemize}
+    \item Image: \(R\) rows by \(C\) columns, \(RC\) words.
+    \item Weight matrix: \(K\) by \(K\), so \(K^{2}\) words.
+    \item New weights: \texttt{new\_W} is 1. The stream sends \(K^{2}\) weights, one bias, and \(RC\) image values.
+    \item Reused weights: \texttt{new\_W} is 0. The stream sends only the \(RC\) image values, and the stored weights, bias, stride, and shift are kept.
+    \item Bias: the signed value \texttt{B}.
+    \item Stride: the \texttt{S\_BITS}-bit value \texttt{S} in \texttt{TUSER}.
+    \item Shift: the 7-bit value \texttt{Q} in \texttt{TUSER}.
+\end{itemize}
+
+\subsection{Module Instantiation Block}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
+\texttt{input\_mems} instantiates \texttt{memory} twice and \texttt{counter} once, and every register in them updates on the same \texttt{clk}. There is no separate clock module.
+\begin{itemize}
+    \item \texttt{W\_memory} is an instance of \texttt{memory}.
+    It is single-port and stores the \(K \times K\) weight matrix.
+    A read is registered, so the word is valid one cycle after its address.
+    \item \texttt{X\_memory} is an instance of \texttt{memory}.
+    It is single-port and stores the \(RC\) image words.
+    A read is registered, so the word is valid one cycle after its address.
+    \item \texttt{address\_counter} is an instance of \texttt{counter}. It supplies only the write address. It advances when a weight or an image value is accepted, and it is separate from the read-address counters inside \texttt{control}. The write and that address increment share the same rising edge, so the address on an accepted value is the word written for that value.
+\end{itemize}
 
 \subsection{Control Logic and Operation}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 % This part of the project required you to deisng a signficant amount of control logic that interacts with the AXI-Stream interface, the memories, the S, B, and Q registers, and the inputs_loaded and compute_finsihed signals. 
 
 % Carefully and thoroughly explain how this module works, especially your control logic. 
 
 %Your documentation should allow the reader to fully understand how your input_mems module works (and any submodule) without looking at the code.
 
-% The \texttt{input\_mems} module loads one image from the AXI-Stream interface and then holds \(S\), \(B\), and \(Q\) while the compute side reads \(W\) and \(X\). A four-state FSM orders that work: \texttt{input\_W}, \texttt{input\_B}, \texttt{input\_X}, and \texttt{input\_loaded}. The write address comes from a \texttt{counter}. Each matrix is a single-port \texttt{memory}, with \(K \times K\) words for \(W\) and \(R \times C\) words for \(X\). The write and the address increment share the same rising edge, so the address presented on an accepted beat is the row written on that beat.
+\texttt{input\_mems} loads one image from the AXI-Stream input for the convolution. The number of cycles it uses, and the values the convolution later reads, are set by the image size, the weight matrix size, and whether the stream begins with new weights. A four-state FSM accepts one value at a time. It writes the weights, the bias, and the image, then holds the stride, bias, and shift while those memories are read. More detail is provided below.
 
-% Reset returns the FSM to \texttt{input\_W} and clears \texttt{check\_once}. The first cycle on which \texttt{AXIS\_TVALID} is high samples \texttt{AXIS\_TUSER} and sets \texttt{check\_once}. \texttt{AXIS\_TREADY} is low for that cycle, so the beat is not stored. Bit 0 of \texttt{TUSER} is \texttt{new\_W}, the following field is \(S\), and the next seven bits are \(Q\). \(S\) and \(Q\) are captured only when \texttt{new\_W} is 1. When \texttt{new\_W} is 0, the next state is \texttt{input\_X}, and the \(W\), \(B\), \(S\), and \(Q\) already stored are kept.
+\subsubsection{When the Configuration is Sampled}
+Reset returns the FSM to the \texttt{input\_W} state and clears \texttt{check\_once}.\\
+The first cycle on which \texttt{AXIS\_TVALID} is high samples \texttt{AXIS\_TUSER} and sets \texttt{check\_once}.
+\texttt{AXIS\_TREADY} is low for that cycle, so that value is not stored.
+Bit 0 of \texttt{TUSER} is \texttt{new\_W}.
+The following \texttt{S\_BITS} are \texttt{S}, and the next seven bits are \texttt{Q}. The stride and shift are captured only when \texttt{new\_W} is 1. When \texttt{new\_W} is 0, the next state is the \texttt{input\_X} state, and the weights, bias, stride, and shift already stored are kept. When \texttt{new\_W} is 1, the \texttt{input\_W} state goes on to write the weights.
 
-% With \texttt{new\_W} = 1, \texttt{input\_W} raises \texttt{AXIS\_TREADY} and writes one row-major \(W\) value on each accepted beat. The counter advances only when \texttt{AXIS\_TVALID} and \texttt{AXIS\_TREADY} are both high. On the beat where the address equals \(K^{2}-1\), the counter is cleared and the next state is \texttt{input\_B}. That state is a single handshake. The accepted word is stored as the signed bias \(B\), and the next state is \texttt{input\_X}.
+\subsubsection{How the Weights are Written}
+The \texttt{input\_W} state raises \texttt{AXIS\_TREADY} and writes one row-major weight into \texttt{W\_memory} on each accepted value. On the cycle where the address equals \(K^{2}-1\), the counter is cleared and the next state is the \texttt{input\_B} state.
 
-% \texttt{input\_X} writes the \(X\) matrix in the same way, one row-major value per accepted beat, for \(R \cdot C\) beats. The last beat clears the counter and moves the FSM to \texttt{input\_loaded}. In that state \texttt{AXIS\_TREADY} is low and \texttt{inputs\_loaded} is high, so \(S\), \(B\), and \(Q\) hold while the memories are read. The address mux then selects \texttt{X\_read\_addr} and \texttt{W\_read\_addr}. Each read is registered, so \texttt{X\_data} and \texttt{W\_data} are the locations addressed on the previous clock. The shared port keeps a load write and a compute read in different states. When \texttt{compute\_finished} is high, \texttt{check\_once} is cleared and the next state is \texttt{input\_W}, which starts the next image.
+\subsubsection{Where the Bias is Stored}
+The \texttt{input\_B} state accepts one value. That value is stored in register \texttt{B} as the signed bias, and the next state is the \texttt{input\_X} state, which writes the image.
+
+\subsubsection{Where the Image is Written}
+The \texttt{input\_X} state writes the \(RC\) image values into \texttt{X\_memory}, one accepted value per word. The last value clears the counter and moves the FSM to the \texttt{input\_loaded} state.
+
+\subsubsection{When the Memories are Read}
+The words in \texttt{W\_memory} and \texttt{X\_memory} are read in the \texttt{input\_loaded} state, while \texttt{inputs\_loaded} is high and until \texttt{compute\_finished}. \texttt{AXIS\_TREADY} is low, so the words are not changed, and the stride, bias, and shift hold. The address mux selects the image and weight read addresses. The shared port keeps a load write and this read in different states. On \texttt{compute\_finished}, \texttt{check\_once} is cleared and the next state is the \texttt{input\_W} state, which starts the next image.
 
 \subsection{Load Cycle Efficiency}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT. EFFICIENCY IS 1.0, SO THE IMPROVEMENT FOLLOW-UP DOES NOT APPLY.
 % The number of cycles required by this module is largely determined by:
 % • the parameters (R, C, K)
 % • whether this input set has new_W==1 or new_W==0
@@ -693,37 +738,31 @@ After 136 accumulations the value is $-32656$, which still fits; the 137th reach
 % AXIS_TREADY = 8355\,ns, inputs_loaded = 10305\,ns, diff = 1950\,ns
 % AXIS_TREADY = 38795\,ns, inputs_loaded = 40745\,ns, diff = 1950\,ns
 
-The number of clock cycles required for the module to load input values from the AXI-Stream interface quantify its loading efficiency. The theoretical minimum number of cycles is primarily determined by the design parameters \((R,C,K)\), the testbench input sequence (\texttt{new\_W} equal to either 1 or 0), and the frequency with which \texttt{AXIS\_TVALID} is asserted. These factors establish the minimum number of cycles required to complete a memory load. Beyond these input-dependent constraints, the module's architecture can further improve loading efficiency by minimizing unnecessary stalls and maximizing the assertion of \texttt{AXIS\_TREADY}. Ideally, the module should keep \texttt{AXIS\_TREADY} continuously asserted to allow the case when \texttt{AXIS\_TVALID} is always high, enabling uninterrupted AXI-Stream transfers without introducing additional idle cycles. Therefore, loading efficiency can be determined by measuring the total number of clock cycles used to complete a full memory load and comparing it against the theoretical minimum.
+Loading efficiency compares the cycles used to load one image with the theoretical minimum. That minimum is set by the image and weight matrix sizes \((R,C,K)\), by whether \texttt{new\_W} is 1 or 0, and by how often \texttt{AXIS\_TVALID} is high. Any cycles beyond the minimum indicate that \texttt{AXIS\_TVALID} was held low or that a cycle did not accept a value. Ideally, \texttt{AXIS\_TVALID} and \texttt{AXIS\_TREADY} both stay high, so every value is accepted on consecutive clocks and the measured count equals the minimum.
 
 \subsubsection{Perfect Efficiency Equation}
-The input stream is a sequence of AXI-Stream transfers. One value is accepted on each clock cycle on which both \texttt{AXIS\_TVALID} and \texttt{AXIS\_TREADY} are high. When \texttt{new\_W}=1, the stream contains \(K^{2}\) weights, followed by one bias and \(RC\) inputs. When \texttt{new\_W}=0, the stream contains only the \(RC\) inputs, and the weights and bias already stored are reused. The theoretical minimum number of clock cycles, \(N\), is therefore the number of values in that stream:
-
+One value is accepted on each clock on which both \texttt{AXIS\_TVALID} and \texttt{AXIS\_TREADY} are high. With new weights, the stream contains \(K^{2}\) weights, one bias, and \(RC\) image values. With reused weights, it contains only the \(RC\) image values. The minimum cycle count is the length of that stream:
 \[
-N(\texttt{new\_W}) =
+\text{minimum} =
 \begin{cases}
-K^{2} + 1 + RC, & \texttt{new\_W} = 1, \\
-RC, & \texttt{new\_W} = 0.
+K^{2} + 1 + RC, & \text{new weights}, \\
+RC, & \text{reused weights}.
 \end{cases}
 \]
-
-Let \(M\) denote the measured number of clock cycles.
-The count starts when \texttt{AXIS\_TREADY} is first asserted and ends when \texttt{inputs\_loaded} is asserted.
-Loading efficiency \(e\) is the ratio of the minimal cycle count to \(M\):
-
+The measured count starts when \texttt{AXIS\_TREADY} first rises and ends when \texttt{inputs\_loaded} rises. The opening configuration cycle, during which \texttt{AXIS\_TREADY} is held low, is not included. Efficiency equals that function divided by the measured count:
 \[
-e(\texttt{new\_W}) =
-\begin{cases}
-\dfrac{N(1)}{M}, & \texttt{new\_W} = 1, \\[6pt]
-\dfrac{N(0)}{M}, & \texttt{new\_W} = 0.
-\end{cases}
+\text{efficiency} = \frac{\text{minimum}}{\text{measured count}}.
 \]
-
-An efficiency of 1.0 indicates that the measured cycle count matches the theoretical minimum. In this case, every data value is accepted on consecutive clock cycles, with no additional idle cycles between transfers.
+An efficiency of 1.0 means every value is accepted on consecutive clocks.
 
 \subsubsection{Simulation}
-A simulation was performed with \texttt{WIDTH=10}, \(R=15\), \(C=13\), \(K=7\), and \texttt{INPUT\_TVALID\_PROB}=1, ensuring that \texttt{AXIS\_TVALID} remains continuously high.
-
-The load interval was measured using QuestaSim waveforms with a 10\,ns clock period. Measurement begins at the first rising edge where \texttt{AXIS\_TREADY} is high and ends when \texttt{inputs\_loaded} is asserted. The initial cycle used to sample \texttt{AXIS\_TUSER}, during which \texttt{AXIS\_TREADY} is low, is excluded. Three independent measurements were recorded for each \texttt{new\_W} configuration at different offsets within a longer simulation run.
+A simulation was performed with \texttt{WIDTH=10}, \(R=15\), \(C=13\), \(K=7\), and \texttt{INPUT\_TVALID\_PROB}=1, ensuring that \texttt{AXIS\_TVALID} remains continuously high. For new weights the minimum is
+\begin{align*}
+\text{minimum} &= K^{2} + 1 + RC \\
+&= 7^{2} + 1 + 15\cdot 13 \\
+&= 245.
+\end{align*}
+For reused weights it is \(RC = 195\). The measured count is the waveform interval from the first high \texttt{AXIS\_TREADY} to \texttt{inputs\_loaded}, divided by the 10\,ns period. The configuration cycle is excluded. Each measured count equals that minimum, so the efficiency is \(245/245 = 1.00\) or \(195/195 = 1.00\).
 
 \begin{table}[H]
     \centering
@@ -733,10 +772,10 @@ The load interval was measured using QuestaSim waveforms with a 10\,ns clock per
         \textbf{Input mode} &
         \textbf{\texttt{AXIS\_TREADY} (ns)} &
         \textbf{\texttt{inputs\_loaded} (ns)} &
-        \textbf{\(\Delta t\) (ns)} &
-        \(\boldsymbol{N}\) &
-        \(\boldsymbol{M}\) &
-        \(\boldsymbol{e}\) \\
+        \textbf{Interval (ns)} &
+        \textbf{Minimum} &
+        \textbf{Measured} &
+        \textbf{Efficiency} \\
         \midrule
         \multirow{3}{*}{\texttt{new\_W}\,=\,1}
             & 15    & 2465  & 2450 & 245 & 245 & 1.00 \\
@@ -753,15 +792,16 @@ The load interval was measured using QuestaSim waveforms with a 10\,ns clock per
     \label{tab:input-mems-efficiency}
 \end{table}
 
-As summarized in Table~\ref{tab:input-mems-efficiency}, all three trials with \texttt{new\_W}=1 span 2450\,ns, equivalent to 245 clock cycles at a 10\,ns clock period. This matches the theoretical minimum and results in perfect loading efficiency. Similarly, all three trials with \texttt{new\_W}=0 span 1950\,ns, equivalent to 195 clock cycles, also achieving perfect efficiency. Therefore the \texttt{input\_mems} is perfectly efficient for both input modes.
+Every count matches the minimum, so \texttt{input\_mems} is perfectly efficient for both new weights and reused weights.
 
 \subsection{Synthesis Results}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 % for the part2 submision above you synthesized the design with parameters
 % width = 24, R=9, C=8, K=4
 % Width=10, R=15, C=13, K=7
 % For each set of parameters, report the clock frequency, area, power, and critical path location. Carefully explain each design's critical path. Don't just list its start and end points; explain what logic is included in the path and what it means. Does the critical path locatiion change between these two designs? Explain why or why not.
 
-\texttt{input\_mems} was synthesized for the two required parameter sets. Each period in Table~\ref{tab:input-mems-syn} is the shortest clock that still meets timing. Frequency is \(1/T\). Area is the total cell area. Power is the sum of dynamic and leakage power.
+\texttt{input\_mems} was synthesized to find the highest clock frequency that still meets timing, and to record the area, power, and critical path at that frequency. One run uses \texttt{WIDTH} = 24, a \(9 \times 8\) image, and a \(4 \times 4\) weight matrix. The other uses \texttt{WIDTH} = 10, a \(15 \times 13\) image, and a \(7 \times 7\) weight matrix. Table~\ref{tab:input-mems-syn} lists the shortest period that meets timing for each run.
 
 \begin{table}[H]
     \centering
@@ -790,31 +830,76 @@ As summarized in Table~\ref{tab:input-mems-efficiency}, all three trials with \t
     \label{tab:input-mems-syn}
 \end{table}
 
-Both critical paths in Table~\ref{tab:input-mems-syn} start at \texttt{state\_reg[0]}.
-They end at \texttt{X\_memory/data\_out\_reg[2]}.
+Both runs meet timing with 0.00\,ns of slack. The smaller image reaches 0.77\,ns, or 1298.70\,MHz, with an area of 15833.92\,$\mu$m$^2$ and a power of 16.50\,mW. The larger image and weight matrix need 0.83\,ns, or 1204.82\,MHz, with an area of 18488.06\,$\mu$m$^2$ and a power of 19.79\,mW. In both designs the critical path starts at \texttt{state\_reg[0]}, one bit of the FSM, and ends at
+\texttt{X\_memory/data\_out\_reg[2]},
+the register that holds \texttt{X\_data}. That bit drives one gate and a 2-to-1 mux onto an address bit of \texttt{X\_memory}, and the rest of the path is the standard-cell decode of the selected word. The start and the end do not change. Growing the image memory from 72 words to 195 words lengthens that decode, so the period rises from 0.77\,ns to 0.83\,ns and the address bit on the path changes from \texttt{addr[1]} to \texttt{addr[2]}.
 
-\texttt{state\_reg[0]} is one bit of the load FSM. It drives one gate and a 2-to-1 mux that selects an address bit of \texttt{X\_memory}. The memory is built from standard cells, so the rest of the path is the address decode that selects one stored word and captures it in \texttt{data\_out\_reg}, the cycle on which \texttt{X\_data} is valid. The endpoint stays on that same output bit when the \(X\) memory grows from \(9 \times 8 = 72\) words to \(15 \times 13 = 195\) words. The deeper decoder lengthens the read, so the minimum period increases from 0.77~ns to 0.83~ns and the address bit on the path changes from \texttt{addr[1]} to \texttt{addr[2]}. Area and power increase with the larger memory.
+\section{Part 3: Convolution Design}
+% STILL NEEDED IN THIS PART: A SIMULATION THAT CHECKS THE BEST-CASE CYCLE EQUATION. THE OTHER SECTIONS ARE FILLED.
 
-\section{2D Convolution Design}
+The list below names the parameters that set how \texttt{Conv} computes one image.
+\begin{itemize}
+    \item Image: \(R\) rows by \(C\) columns, \(RC\) words.
+    \item Weight matrix: \(K\) by \(K\), so \(K^{2}\) weights.
+    \item Stride: the \texttt{S\_BITS}-bit value \texttt{S} in \texttt{TUSER}.
+    \item Bias: the signed value \texttt{B}.
+    \item Shift: the 7-bit value \texttt{Q} in \texttt{TUSER}.
+    \item New weights: \texttt{new\_W} is 1. The stream sends the \(K^{2}\) weights and the bias.
+    \item Reused weights: \texttt{new\_W} is 0. The stream sends only the \(RC\) image values.
+\end{itemize}
+
+\subsection{Module Instantiation Block}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
+\texttt{Conv} instantiates \texttt{input\_mems}, \texttt{control}, \texttt{mac\_pipe}, and \texttt{fifo\_out}, and every register in them updates on the same \texttt{clk}. There is no separate clock module. \texttt{W\_memory}, \texttt{X\_memory}, and \texttt{address\_counter} inside \texttt{input\_mems} are described in Part 2.
+\begin{itemize}
+    \item \texttt{axis\_in} is an instance of \texttt{input\_mems}, from Part 2.
+    It writes the weights, the bias, and the image, then holds the stride, bias, and shift and presents the two stored words.
+    \item \texttt{FSM\_ctrl} is an instance of \texttt{control}.\\
+    It steps through the windows.\\
+    It produces \texttt{init\_acc}, \texttt{input\_valid}, and \texttt{y\_valid}.
+    \item \texttt{w\_ptr} is an instance of \texttt{counter} inside \texttt{control}.
+    It holds the weight read address, and it is separate from \texttt{address\_counter} in \texttt{input\_mems}.
+    \item \texttt{x\_ptr} is an instance of \texttt{counter} inside \texttt{control}.
+    It holds the image read address, and it is separate from \texttt{address\_counter} in \texttt{input\_mems}.
+    \item \texttt{mac\_unit} is an instance of \texttt{mac\_pipe}, from Part 1.
+    It multiplies one stored pair per cycle and accumulates the product.
+    \item \texttt{reg1} is an instance of \texttt{pre\_accum\_ff} inside \texttt{mac\_pipe}.
+    It holds the product.
+    \item \texttt{reg2} is an instance of \texttt{accum\_post\_ff} inside \texttt{mac\_pipe}.
+    It holds the sum, and \texttt{init\_acc} loads the bias into that sum.
+    \item \texttt{axis\_out} is an instance of \texttt{fifo\_out}.
+    It stores each finished window.
+    Its ready signal is \texttt{stall\_bar} back to \texttt{control}.
+    \item \texttt{mem} is an instance of \texttt{memory\_dual\_port} inside \texttt{fifo\_out}.
+    It has one write port and one read port.
+\end{itemize}
 
 \subsection{System Architecture and Control}
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 % This part of the project require you to design a significant amount of control logic that interacts with the existing modules. Carefully and thoroughly document how your top-level system works, especially your control logic. Your documentation should allow the reader to fully understand how it works without looking at the code. 
 
-% \texttt{Conv} computes one image by passing it through four blocks. \texttt{input\_mems} loads \(W\), \(B\), and \(X\) and presents \(S\), \(B\), \(Q\), \texttt{X\_data}, and \texttt{W\_data}. \texttt{control} walks the windows and produces the read addresses together with \texttt{init\_acc}, \texttt{input\_valid}, and \texttt{y\_valid}. \texttt{mac\_pipe} multiplies one pair per cycle and accumulates the product. \texttt{fifo\_out} stores each finished window, and its ready signal is returned to \texttt{control} as \texttt{stall\_bar}.
+\texttt{Conv} computes one image as a sequence of windows and writes one result per window. The operation depends on the image size, the weight matrix size, the stride, and whether the output is ready. It connects \texttt{input\_mems} from Part 2 with \texttt{mac\_pipe} from Part 1. The image is loaded into memory first. \texttt{input\_mems} writes the weights, the bias, and the image, and it holds the stride, bias, and shift. The MAC runs only after that load is finished. \texttt{control} then reads the stored words, and \texttt{mac\_pipe} multiplies one image word by one weight per cycle and accumulates the product. A bias is added before the products of a window, and the output FIFO can hold \texttt{control} on the same input. More detail is provided below.
 
-% While \texttt{inputs\_loaded} is low, \texttt{control} stays in \texttt{idle} and no address is issued. On the first \texttt{input\_loaded} cycle the idle state asserts \texttt{init\_acc} and leaves \texttt{input\_valid} low, so the accumulator loads \(B\) before any product of this image is added. The next state is \texttt{next\_window}.
+\subsubsection{When an Image Starts}
+While \texttt{inputs\_loaded} is low, \texttt{control} stays in the \texttt{idle} state and \texttt{input\_valid} stays low. On the first cycle \texttt{inputs\_loaded} and \texttt{stall\_bar} are both high, the \texttt{idle} state asserts \texttt{init\_acc} and leaves \texttt{input\_valid} low, so the accumulator takes the bias before any product of this image is added. The next state is the \texttt{next\_window} state, which issues the first input of the window and chooses where the following window begins.
 
-% Each window is \(K^{2}\) taps, issued one per clock. \texttt{next\_window} issues the first tap, with \texttt{input\_valid} high, \texttt{X\_read\_addr} at the window origin, and \texttt{W\_read\_addr} at 0. The same cycle chooses the next origin. The column origin advances by \(S\). If that origin plus \(K\) still lies inside \(C\), the next window is one stride to the right and its address is the current origin plus \(S\). If that window would leave the row, and the next row origin plus \(K\) still lies inside \(R\), the next window starts \(S\) rows down, at the current row base plus \(S \cdot C\). If neither placement fits, the window just issued is the last one in the image.
+\subsubsection{How the Next Window is Chosen}
+Each window asserts \texttt{input\_valid} for \(K^{2}\) inputs, one per clock. The \texttt{next\_window} state places the first of them at the window origin, with the weight address at 0. The same cycle chooses the next origin. The column origin advances by the stride. If that origin plus \(K\) still lies inside the row, the next window is one stride to the right. If that window would leave the row, and the next row origin plus \(K\) still lies inside the image, the next window starts one stride down. If neither placement fits, the window just issued is the last one. The remaining inputs are then read from that window.
 
-% \texttt{this\_window} issues the remaining taps. Both address counters increment when \texttt{input\_valid} and \texttt{stall\_bar} are high. One slice of the window is \(K\) consecutive \(X\) addresses. At the end of a slice the \(X\) counter is loaded with the address one image row lower, a step of \(C\), while the \(W\) counter continues. The \(K\) rows of a window are therefore \(C\) addresses apart.
+\subsubsection{Where the Remaining Inputs are Read}
+In the \texttt{this\_window} state, while \texttt{stall\_bar} is high, the weight address increments. The image address increments on those cycles too, except at the end of a slice, where it is loaded instead. One slice is \(K\) consecutive image addresses. The next slice starts \(C\) addresses below the first address of this slice, and the weight address continues. The \(K\) rows of a window therefore start \(C\) addresses apart, and the last of those inputs closes the window.
 
-% The tap on which \texttt{W\_read\_addr} equals \(K^{2}-1\) closes the window. \texttt{y\_valid} is high for that cycle and the \(W\) counter returns to 0. On the last window the \(X\) counter is cleared, \texttt{memory\_fetched} is asserted, and \texttt{control} returns to \texttt{idle}. \texttt{memory\_fetched} drives \texttt{compute\_finished}, so \texttt{input\_mems} returns to \texttt{input\_W}. On any earlier window the \(X\) counter is loaded with the next origin and the state enters \texttt{load\_stall}.
+\subsubsection{When a Window Closes}
+That input is the cycle on which the weight address equals \(K^{2}-1\). \texttt{y\_valid} is high for that cycle and the weight address returns to 0. On the last window the image address is cleared, the memories are marked fetched, and \texttt{control} returns to the \texttt{idle} state, so \texttt{input\_mems} can accept the next image. On any earlier window the image address is loaded with the next origin and \texttt{control} enters the \texttt{load\_stall} state, which reloads the bias.
 
-% \texttt{load\_stall} is one cycle with \texttt{input\_valid} low and \texttt{init\_acc} high. The counters hold, and the accumulator is set back to \(B\) before the next window, because \texttt{init\_acc} has priority over an addition in \texttt{mac\_pipe}. The following state is \texttt{next\_window}.
+\subsubsection{Why the Bias is Reloaded}
+The bias is loaded on every new window. In the \texttt{load\_stall} state, \texttt{input\_valid} is low and \texttt{init\_acc} is high. The address counters hold, because \texttt{input\_valid} is low. \texttt{accum\_post\_ff} loads the bias first, because \texttt{init\_acc} takes priority over an addition, and the product already in the pipeline is added on the next cycle. The next state is the \texttt{next\_window} state. Each of these steps waits while the output holds the window.
 
-% \texttt{stall\_bar} is the input ready of \texttt{fifo\_out}. While it is low, \texttt{control} holds its state and both address counters, and the walk resumes on the same tap. The loader does not receive \texttt{stall\_bar}, so a full output FIFO does not pause a load.
+\subsubsection{When the Output Holds a Window}
+\texttt{stall\_bar} is the FIFO ready signal returned to \texttt{control}. While it is low, the state register does not update and neither address counter increments, so the window resumes on the same input. \texttt{input\_mems} does not see \texttt{stall\_bar}, so a full output FIFO does not pause a load. The inputs that are issued line up with the product and the sum through the pipeline.
 
-% The memory read is registered, so \(X\) and \(W\) for an address issued on one cycle are valid on the next. \texttt{input\_valid} is delayed by that same cycle before it reaches \texttt{mac\_pipe}, and \texttt{init\_acc} is delayed one stage further so the bias load lines up with the accumulator. \texttt{y\_valid} is delayed through the MAC pipeline, and the FIFO is written when that window's shifted and saturated sum is on \texttt{out}. The FIFO depth is \(C-K+1\), which holds one output row at stride 1. While the consumer accepts every beat, the FIFO stays ready and \texttt{stall\_bar} stays high.
+\subsubsection{How the Pipeline Lines Up}
+The memory read is registered, so an address issued on one cycle is valid on the next. \texttt{input\_valid} is delayed by that same cycle before it reaches \texttt{mac\_pipe}, and \texttt{init\_acc} is delayed one stage further. \texttt{y\_valid} is delayed through the MAC pipeline, and the FIFO is written when that window's shifted and saturated sum is ready. The FIFO depth is \(C-K+1\), one output row at stride 1. While the output accepts every value, the FIFO stays ready.
 
 \subsection{Convolution Cycle Equations and Bottlenecks}
 % In Part 2, you wrote equations that described the number of cycles that the input_mems module
@@ -823,9 +908,7 @@ They end at \texttt{X\_memory/data\_out\_reg[2]}.
 % of cycles for the entire convolution operation. (Again, you will have one equation for new_W==0 and
 % one for new_W==1.) Your equations should reflect the best-case number of cycles between when your
 % system starts receiving inputs and when it is done with that computation and ready to receive a new
-% set of inputs (where “best case” implies that INPUT_TVALID and OUTPUT_TREADY are always 1).
-
-%Note
+% set of inputs (where “best case” implies that INPUT_TVALID and OUTPUT_TREADY are always 1). Note
 % that your equations here will depend on 𝑆 as well as on 𝑅, 𝐶, and 𝐾. Formulate your answer based on
 % your understanding of your design, and then run simulations to verify your equations.
 % Based on your equations, is your system’s performance limited by any one phase of execution? For
@@ -838,53 +921,35 @@ They end at \texttt{X\_memory/data\_out\_reg[2]}.
 % when they are large.
 % Justify and explain your answers. Your answers to this question will be important in Part 4 of the
 % project
+% STILL NEEDED: RUN A SIMULATION WITH INPUT_TVALID AND OUTPUT_TREADY ALWAYS 1 AND CHECK THAT THE MEASURED CYCLE COUNT MATCHES THE EQUATION. THE REPORTED CYCLE NUMBERS ARE FROM THE EQUATION ONLY. SYNTHESIS IS NOT REQUIRED HERE.
 
-% With \texttt{INPUT\_TVALID} and \texttt{OUTPUT\_TREADY} held at 1, the loader accepts a value on every ready cycle and \texttt{stall\_bar} stays high for the whole image. The count runs from the \texttt{TUSER} sample through the cycle that asserts \texttt{memory\_fetched}. On the following cycle \texttt{input\_mems} is back in \texttt{input\_W} and can accept another image.
-
-% The load portion is \(N_{W=1}\) or \(N_{W=0}\) from the input-memory count. The number of windows issued after that load is
-% \[
-% N_{r} = \left\lfloor \frac{R-K}{S} \right\rfloor + 1, \qquad
-% N_{c} = \left\lfloor \frac{C-K}{S} \right\rfloor + 1, \qquad
-% N_{w} = N_{r} N_{c}.
-% \]
-% Each window takes \(K^{2}\) tap cycles. The first window is preceded by the idle cycle that loads \(B\), and every later window is preceded by one \texttt{load\_stall} cycle. There is no stall after the last window, so that extra cycle occurs once per window:
-% \[
-% N_{\mathrm{compute}} = N_{w}(K^{2}+1).
-% \]
-% The image totals are therefore
-% \[
-% N_{W=1} = RC + K^{2} + 2 + N_{w}(K^{2}+1),
-% \]
-% \[
-% N_{W=0} = RC + 1 + N_{w}(K^{2}+1).
-% \]
-
-% The load and the compute of one image run one after the other, so the larger term is the one that limits the image. \(N_{w}\) grows with \((R/S)(C/S)\) and each window costs about \(K^{2}\) cycles, while the load grows with \(RC\). For \(S = 1\) and a \(K\) that leaves many window origins, the compute term is larger. With \(R = 9\), \(C = 8\), \(K = 5\), and \(S = 1\), \(N_{w} = 20\) and the compute takes 520 cycles against a new-\(W\) load of 99. With \(R = 16\), \(C = 17\), \(K = 9\), and \(S = 1\), \(N_{w} = 72\) and the compute takes 5904 cycles against a load of 355. In both cases the time spent issuing MACs is the limit.
-
-% That balance changes with the parameters. A single window costs only \(K^{2}+1\) compute cycles, and the load \(RC + K^{2} + 2\) is larger for any legal image. A large stride reduces \(N_{w}\) in the same way. Setting \texttt{new\_W} to 0 removes the \(K^{2}+1\) weight and bias cycles from the load, which leaves the load even smaller unless \(N_{w}\) is already near one. Dense windows are therefore compute-limited, and an image that produces only a few windows is load-limited.
-
-The number of clock cycles for one convolution is set by \((R, C, K, S)\), by whether \texttt{new\_W} is 1 or 0, and by how often \texttt{AXIS\_TVALID} and \texttt{OUTPUT\_TREADY} are asserted. With both held at 1, the loader accepts a value on every ready cycle and \texttt{stall\_bar} stays high, so no extra stall is inserted between the load and the MAC walk. The count runs from the \texttt{TUSER} sample through the cycle that asserts \texttt{memory\_fetched}. On the next cycle the design can accept another image. The two phases run one after the other, so the longer phase limits the image.
+The number of cycles for one image is set by the image size, the weight matrix size, the stride, and whether new weights are sent. The best case holds \texttt{AXIS\_TVALID} and \texttt{OUTPUT\_TREADY} at 1, so \texttt{input\_mems} accepts a value whenever it is ready and the output FIFO never stalls a window. The count runs from the configuration cycle through \texttt{memory\_fetched}. The load and the MAC do not overlap, so the longer one limits the image. The equation below adds the load and the MAC. The comparison that follows shows which is longer, and that the answer changes with the parameters: many windows spend most of their time in the MAC, while a single window or a large stride spends more time in the load.
 
 \subsubsection{Cycle Equation}
-The load length is the minimum from the previous section plus the \texttt{TUSER} sample that measurement omitted. When \texttt{new\_W}=1 that sample is followed by \(K^{2}\) weights, one bias, and \(RC\) inputs. When \texttt{new\_W}=0 only the \(RC\) inputs follow it. The windows issued after the load are
+One cycle is counted while \texttt{AXIS\_TVALID} and \texttt{OUTPUT\_TREADY} stay high, from the configuration cycle through \texttt{memory\_fetched}. With new weights, the load contains that configuration cycle, \(K^{2}\) weights, one bias, and \(RC\) image values. With reused weights, it contains the configuration cycle and the \(RC\) image values. The window count is
 \[
-N_{r} = \left\lfloor \frac{R-K}{S} \right\rfloor + 1, \qquad
-N_{c} = \left\lfloor \frac{C-K}{S} \right\rfloor + 1, \qquad
-N_{w} = N_{r} N_{c}.
+\text{windows} =
+\left(\left\lfloor \frac{R-K}{S} \right\rfloor + 1\right)
+\left(\left\lfloor \frac{C-K}{S} \right\rfloor + 1\right).
 \]
-Each window takes \(K^{2}\) tap cycles. The first window is preceded by the idle cycle that loads the bias, and every later window is preceded by one \texttt{load\_stall} cycle, so the compute length is \(N_{w}(K^{2}+1)\). The best-case image length is
+Each window adds \(K^{2}\) cycles with \texttt{input\_valid} high and one cycle for \texttt{init\_acc}. The best-case length is the load plus those windows:
 \[
-C(\texttt{new\_W}) =
+\text{cycles} =
 \begin{cases}
-RC + K^{2} + 2 + N_{w}(K^{2}+1), & \texttt{new\_W} = 1, \\
-RC + 1 + N_{w}(K^{2}+1), & \texttt{new\_W} = 0.
+RC + K^{2} + 2 + (\text{windows})(K^{2}+1), & \text{new weights}, \\
+RC + 1 + (\text{windows})(K^{2}+1), & \text{reused weights}.
 \end{cases}
 \]
+Cycles in which \texttt{AXIS\_TVALID} or \texttt{OUTPUT\_TREADY} is low are not included. The longer of the load and the MAC limits the image.
 
-\subsubsection{Limiting Phase}
-\(N_{w}\) grows with \((R/S)(C/S)\) and each window costs about \(K^{2}\) cycles, while the load grows only with \(RC\). For \(S=1\) and many window origins, compute is larger. With \(R=9\), \(C=8\), \(K=5\), and \(S=1\), \(N_{w}=20\), so compute takes 520 cycles against a \texttt{new\_W}=1 load of 99. With \(R=16\), \(C=17\), \(K=9\), and \(S=1\), \(N_{w}=72\), so compute takes 5904 cycles against a load of 355. In both cases the MAC walk is the limit.
-
-That balance changes with the parameters. One window costs only \(K^{2}+1\) compute cycles, and the \texttt{new\_W}=1 load \(RC+K^{2}+2\) is larger for a single window. A large stride reduces \(N_{w}\) in the same way. \texttt{new\_W}=0 removes the weight and bias cycles from the load. Dense windows are therefore compute-limited, and an image that produces only a few windows is load-limited.
+\subsubsection{Load versus MAC}
+At stride 1, \(R=9\), \(C=8\), and \(K=5\),
+\begin{align*}
+\text{windows} &= (4+1)(3+1) = 20, \\
+\text{MAC} &= 20(5^{2}+1) = 520, \\
+\text{load} &= 9\cdot 8 + 5^{2} + 2 = 99.
+\end{align*}
+The same steps for \(R=16\), \(C=17\), and \(K=9\) give 72 windows, 5904 MAC cycles, and 355 load cycles. Both images are limited by the MAC. A single window or a large stride reverses that, because the load then exceeds the \(K^{2}+1\) MAC cycles. Reused weights shorten only the load.
 
 \subsection{Maximum Clock Frequency and Critical Paths}
 % for the Part 3 submission, you synthesized the design with three sets of parameters:
@@ -896,8 +961,9 @@ That balance changes with the parameters. One window costs only \(K^{2}+1\) comp
 % path’s logic fully; don’t just list the start and end points.) If the different designs have meaningfully
 % different critical path locations, explain or speculate as to why the location changes. You only need to
 % report data for the smallest clock period you were able to find for each design.
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 
-\texttt{Conv} was synthesized for the three required parameter sets. Each period in Table~\ref{tab:conv-syn} is the shortest clock that still meets timing. Frequency is \(1/T\). Area is the total cell area. Power is the sum of dynamic and leakage power.
+\texttt{Conv} was synthesized to find the highest clock frequency that still meets timing, and to record the area, power, and critical path at that frequency. The runs use \texttt{WIDTH} = 12 and \texttt{WIDTH} = 18 with a \(9 \times 8\) image and a \(5 \times 5\) weight matrix, and \texttt{WIDTH} = 24 with a \(16 \times 17\) image and a \(9 \times 9\) weight matrix. Table~\ref{tab:conv-syn} lists the shortest period that meets timing for each run.
 
 \begin{table}[H]
     \centering
@@ -928,15 +994,13 @@ That balance changes with the parameters. One window costs only \(K^{2}+1\) comp
     \label{tab:conv-syn}
 \end{table}
 
-Every critical path ends in \texttt{mac\_unit/reg1}, the register that holds the product. A bit leaves a memory output register, partial products are formed, and a chain of full adders compresses them into one product bit that must meet the setup of \texttt{out\_product\_reg}. The accumulator is not on this path.
+All three runs meet timing with 0.00\,ns of slack. The 12-bit design reaches 1.11\,ns, or 900.90\,MHz, at 11733.53\,$\mu$m$^2$ and 7.76\,mW. The 18-bit design reaches 1.32\,ns, or 757.58\,MHz, at 17570.90\,$\mu$m$^2$ and 9.54\,mW. The 24-bit design reaches 1.56\,ns, or 641.03\,MHz, at 70223.47\,$\mu$m$^2$ and 39.84\,mW.
 
-For \texttt{WIDTH=12} and \texttt{WIDTH=18}, both with \(R=9\), \(C=8\), and \(K=5\), the path starts at the same register,
-\texttt{X\_memory/data\_out\_reg[1]}.
-The endpoint moves from bit 22 to bit 31 because the product is wider.
-
-For \texttt{WIDTH=24}, with \(R=16\), \(C=17\), and \(K=9\), the start moves to
-\texttt{W\_memory/data\_out\_reg[11]}
-and the endpoint to bit 34. The 24-bit multiply and the 81-word weight memory make a weight bit the longest path into the product register. The path is still a registered memory read into the multiplier. Area and power rise with that wider multiply and larger memory, from \(11734~\mu\mathrm{m}^{2}\) and 7.76~mW to \(70223~\mu\mathrm{m}^{2}\) and 39.84~mW.
+Every path is the combinational multiply into \texttt{mac\_unit/reg1}. A bit from the image memory or the weight memory forms partial products, and full adders compress them into one bit of \texttt{out\_product\_reg}. The accumulator is not on the path. The \texttt{WIDTH} = 12 and \texttt{WIDTH} = 18 designs start at the image memory,
+\texttt{X\_memory/data\_out\_reg[1]},
+and end on product bit 22 or 31. The \texttt{WIDTH} = 24 design starts at the weight memory,
+\texttt{W\_memory/data\_out\_reg[11]},
+and ends on bit 34. The 24-bit multiply and the 81-word weight memory make a weight bit the longest path.
 
 \subsection{Throughput Versus \texttt{TVALID} and \texttt{TREADY}}
 % Now, find the throughput of the second and third of the three designs you considered in question 3:
@@ -955,18 +1019,15 @@ and the endpoint to bit 34. The 24-bit multiply and the 81-word weight memory ma
 % In your report, make a table like Table 1 that shows the cycle counts and computed throughputs for
 % all 6 scenarios (two designs with three sets of assumptions each). Make sure your tables include units
 % (here and in all questions).
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 %
-Throughput is the number of convolutions completed per second. The testbench reports the cycle count \(M\) for 10{,}000 convolutions. With the minimum clock period \(T\) from Table~\ref{tab:conv-syn},
-\[
-\Theta = \frac{10000}{M T}.
-\]
-Design 1 uses \(T = 1.32\,\mathrm{ns}\) and Design 2 uses \(T = 1.56\,\mathrm{ns}\).
-
-The saved run is Design 2 with both probabilities equal to 1. It finishes 10{,}000 convolutions in 13{,}948{,}006 cycles, so
-\[
-\Theta = \frac{10000}{13948006 \times 1.56\,\mathrm{ns}} = 4.596 \times 10^{5}\,\mathrm{conv/s}.
-\]
-Only this run has been recorded. The other five cells stay blank until those simulations are run.
+Throughput is 10{,}000 convolutions divided by the cycle count and the period. For Design 1 at probability 0.10,
+\begin{align*}
+\text{throughput}
+&= \frac{10000}{10{,}331{,}045 \times 1.32\times 10^{-9}} \\
+&= 7.333\times 10^{5}\ \text{conv/s}.
+\end{align*}
+The other rows use the same steps. A lower probability inserts cycles that do not transfer a value, so the throughput falls.
 
 \begin{table}[H]
     \centering
@@ -983,9 +1044,9 @@ Only this run has been recorded. The other five cells stay blank until those sim
         \textbf{Cycle count} &
         \textbf{Throughput (conv/s)} \\
         \midrule
-        0.10 & --- & --- & --- & --- \\
-        0.50 & --- & --- & --- & --- \\
-        1.00 & --- & --- & 13{,}948{,}006 & \(4.596 \times 10^{5}\) \\
+        0.10 & 10{,}331{,}045 & \(7.333 \times 10^{5}\) & 42{,}204{,}865 & \(1.519 \times 10^{5}\) \\
+        0.50 & 3{,}417{,}246 & \(2.217 \times 10^{6}\) & 16{,}942{,}334 & \(3.784 \times 10^{5}\) \\
+        1.00 & 2{,}557{,}125 & \(2.963 \times 10^{6}\) & 13{,}804{,}593 & \(4.644 \times 10^{5}\) \\
         \bottomrule
     \end{tabular}
     \caption{Cycle count and throughput for 10{,}000 convolutions. Design 1 uses a 1.32\,ns clock and Design 2 uses a 1.56\,ns clock.}
@@ -1001,31 +1062,37 @@ Only this run has been recorded. The other five cells stay blank until those sim
 % previous question and the clock period you determined in question 3. (Don’t forget that the cycle
 % counts reported in question 4 are for 10,000 convolutions; you need to find the average delay for a
 % single convolution). Report these delays in a table
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 
-The average delay of one convolution is the time for the 10{,}000-convolution run divided by 10{,}000. With cycle count \(M\) and clock period \(T\),
-\[
-D = \frac{M}{10000}\,T.
-\]
-For the recorded Design 2 run, \(M = 13948006\) and the synthesized period is \(T = 1.56\,\mathrm{ns}\), so
-\[
-D = \frac{13948006}{10000} \times 1.56\,\mathrm{ns} = 2.176\,\mu\mathrm{s}.
-\]
+Average delay is one convolution's share of the measured cycles. For Design 1 at probability 0.10,
+\begin{align*}
+\text{delay}
+&= \frac{10{,}331{,}045}{10000}\times 1.32\times 10^{-9}\ \text{s} \\
+&= 1.364\ \mu\text{s}.
+\end{align*}
+Design 2 uses \(t = 1.56\)\,ns. The other rows use the same steps.
 
 \begin{table}[H]
     \centering
     \scriptsize
-    \begin{tabular}{lrrrr}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{crrrr}
         \toprule
-        \textbf{Design} &
-        \textbf{Prob.} &
+        & \multicolumn{2}{c}{\textbf{Design 1} ($t=1.32$\,ns)} &
+          \multicolumn{2}{c}{\textbf{Design 2} ($t=1.56$\,ns)} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{TVALID/TREADY prob.} &
         \textbf{Cycles} &
-        \textbf{\(T\) (ns)} &
-        \textbf{\(D\) ($\mu$s)} \\
+        \textbf{Delay ($\mu$s)} &
+        \textbf{Cycles} &
+        \textbf{Delay ($\mu$s)} \\
         \midrule
-        \texttt{WIDTH=24}, \(R=16\), \(C=17\), \(K=9\) & 1.00 & 13{,}948{,}006 & 1.56 & 2.176 \\
+        0.10 & 10{,}331{,}045 & 1.364 & 42{,}204{,}865 & 6.584 \\
+        0.50 & 3{,}417{,}246  & 0.451 & 16{,}942{,}334 & 2.643 \\
+        1.00 & 2{,}557{,}125  & 0.338 & 13{,}804{,}593 & 2.154 \\
         \bottomrule
     \end{tabular}
-    \caption{Average delay of one convolution for the recorded Design 2 run.}
+    \caption{Average delay of one convolution. Delay is the cycle count divided by 10{,}000, then multiplied by \(t\).}
     \label{tab:conv-delay}
 \end{table}
 
@@ -1035,26 +1102,37 @@ D = \frac{13948006}{10000} \times 1.56\,\mathrm{ns} = 2.176\,\mu\mathrm{s}.
 % consumes per convolution for each of the six scenarios you have evaluated in the previous questions.
 % Report these values in a table.
 % Remember: energy is measured in joules. Power = energy per time. 1 Watt = 1 Joule / 1 second.
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 
-Energy per convolution is the product of the synthesized power and the average delay. Design 2 draws \(P = 39.84\,\mathrm{mW}\) at the 1.56\,ns period, and \(D = 2.176\,\mu\mathrm{s}\), so
-\[
-E = PD = 39.84\,\mathrm{mW} \times 2.176\,\mu\mathrm{s} = 86.69\,\mathrm{nJ}.
-\]
+Energy is the power from Table~\ref{tab:conv-syn} times that delay. For Design 1 at probability 0.10,
+\begin{align*}
+\text{energy}
+&= 9.54\times 10^{-3}\times 1.364\times 10^{-6} \\
+&= 13.01\ \text{nJ}.
+\end{align*}
+Design 2 uses \(P = 39.84\)\,mW. The other rows use the same steps.
 
 \begin{table}[H]
     \centering
     \scriptsize
-    \begin{tabular}{lrrr}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{crrrr}
         \toprule
-        \textbf{Design} &
-        \textbf{Prob.} &
-        \textbf{\(P\) (mW)} &
-        \textbf{\(E\) (nJ)} \\
+        & \multicolumn{2}{c}{\textbf{Design 1} ($P=9.54$\,mW)} &
+          \multicolumn{2}{c}{\textbf{Design 2} ($P=39.84$\,mW)} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{TVALID/TREADY prob.} &
+        \textbf{Delay ($\mu$s)} &
+        \textbf{Energy (nJ)} &
+        \textbf{Delay ($\mu$s)} &
+        \textbf{Energy (nJ)} \\
         \midrule
-        \texttt{WIDTH=24}, \(R=16\), \(C=17\), \(K=9\) & 1.00 & 39.84 & 86.69 \\
+        0.10 & 1.364 & 13.01 & 6.584 & 262.3 \\
+        0.50 & 0.451 & 4.303 & 2.643 & 105.3 \\
+        1.00 & 0.338 & 3.220 & 2.154 & 85.80 \\
         \bottomrule
     \end{tabular}
-    \caption{Energy per convolution for the recorded Design 2 run. Power is the synthesized total of dynamic and leakage power.}
+    \caption{Energy per convolution. Energy is \(P\) times the delay.}
     \label{tab:conv-energy}
 \end{table}
 
@@ -1064,32 +1142,45 @@ E = PD = 39.84\,\mathrm{mW} \times 2.176\,\mu\mathrm{s} = 86.69\,\mathrm{nJ}.
 % are both metrics that we want to minimize, lower area-delay products are better than higher ones.)
 % Calculate the area-delay product of your system under these six scenarios and report the results in a
 % table. Don’t forget to include units in your answer
+% NOTHING LEFT FROM THE ASSIGNMENT COMMENT.
 
-The area--delay product multiplies the synthesized cell area by the average delay. Design 2 has area \(A = 70223.47\,\mu\mathrm{m}^{2}\) and \(D = 2.176\,\mu\mathrm{s}\), so
-\[
-ADP = AD = 70223.47\,\mu\mathrm{m}^{2} \times 2.176\,\mu\mathrm{s} = 0.1528\,\mu\mathrm{m}^{2}\!\cdot\!\mathrm{s}.
-\]
+The area--delay product is the area from Table~\ref{tab:conv-syn} times that delay. For Design 1 at probability 0.10,
+\begin{align*}
+\text{area--delay}
+&= 17570.90 \times 1.364\times 10^{-6} \\
+&= 0.02396\ \mu\text{m}^{2}\cdot\text{s}.
+\end{align*}
+Design 2 uses an area of 70223.47\,$\mu$m$^2$. The other rows use the same steps. A smaller product is the faster design for its area.
 
 \begin{table}[H]
     \centering
     \scriptsize
-    \begin{tabular}{lrrr}
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{crrrr}
         \toprule
-        \textbf{Design} &
-        \textbf{Prob.} &
-        \textbf{\(A\) ($\mu$m$^2$)} &
-        \textbf{\(ADP\) ($\mu$m$^2\cdot$s)} \\
+        & \multicolumn{2}{c}{\textbf{Design 1} (17570.90\,$\mu$m$^2$)} &
+          \multicolumn{2}{c}{\textbf{Design 2} (70223.47\,$\mu$m$^2$)} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{TVALID/TREADY prob.} &
+        \textbf{Delay ($\mu$s)} &
+        \textbf{Product ($\mu$m$^2\cdot$s)} &
+        \textbf{Delay ($\mu$s)} &
+        \textbf{Product ($\mu$m$^2\cdot$s)} \\
         \midrule
-        \texttt{WIDTH=24}, \(R=16\), \(C=17\), \(K=9\) & 1.00 & 70223.47 & 0.1528 \\
+        0.10 & 1.364 & 0.02396  & 6.584 & 0.4623 \\
+        0.50 & 0.451 & 0.007926 & 2.643 & 0.1856 \\
+        1.00 & 0.338 & 0.005931 & 2.154 & 0.1512 \\
         \bottomrule
     \end{tabular}
-    \caption{Area--delay product for the recorded Design 2 run. Area is the synthesized total cell area.}
+    \caption{Area--delay product. The product is the area times the delay.}
     \label{tab:conv-adp}
 \end{table}
 
-\section{Performance Optimizations}
+\section{Part 4: Performance Optimizations}
+% STILL NEEDED IN THIS PART: THE OPTIMIZED DESIGN, ITS CYCLE EQUATIONS, ITS SYNTHESIS, ITS SIMULATIONS, AND THE COMPARISON WITH PART 3.
 
 \subsection{Optimization Techniques and Rationale}
+% STILL NEEDED: WRITE HOW THE OPTIMIZED DESIGN WORKS, WHY THOSE TECHNIQUES WERE CHOSEN, AND WHETHER THEY WERE EFFECTIVE.
 % What techniques did you use to improve the performance of your system? Explain and document
 % your approach in detail and carefully describe how your optimized system works. Explain why you
 % chose these techniques. Do you believe they were effective? (This question is important, so make
@@ -1115,8 +1206,10 @@ ADP = AD = 70223.47\,\mu\mathrm{m}^{2} \times 2.176\,\mu\mathrm{s} = 0.1528\,\mu
 % when they are large.
 % Justify and explain your answers. Your answers to this question will be important in Part 4 of the
 % project
+% STILL NEEDED: WRITE THE BEST-CASE CYCLE EQUATIONS FOR NEW WEIGHTS AND REUSED WEIGHTS, VERIFY THEM WITH A SIMULATION, AND STATE WHETHER THE LOAD OR THE MAC LIMITS THE DESIGN AS R, C, K, AND S CHANGE.
 
 \subsection{Maximum Clock Frequency and Critical Paths}
+% STILL NEEDED: SYNTHESIZE THE PART 4 DESIGN AND REPORT PERIOD, FREQUENCY, AREA, POWER, AND THE CRITICAL PATH.
 % for the Part 3 submission, you synthesized the design with three sets of parameters:
 % • WIDTH=12, R=9, C=8, K=5
 % • WIDTH=18, R=9, C=8, K=5

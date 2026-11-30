@@ -10,8 +10,8 @@
   },
   "sim": {
     "seed": "115702978",
-    "TVALID_PROB": 0.5,
-    "TREADY_PROB": 0.5,
+    "TVALID_PROB": 0.1,
+    "TREADY_PROB": 0.1,
     "STAGE": 3
   },
   "syn": {

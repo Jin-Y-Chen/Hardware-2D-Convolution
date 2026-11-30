@@ -1,0 +1,93 @@
+QuestaSim-64 vlog 2023.4_3 Compiler 2024.02 Feb 17 2024
+Start time: 02:32:04 on Nov 30,2026
+vlog "+acc" params.sv ../../rtl/part3/fifo_out.sv ../../rtl/part2/input_mems.sv ../../rtl/part1/mac_pipe.sv ../../rtl/part3/control.sv ../../rtl/part3/Conv.sv ../../tb/part3/Conv_tb.sv ../../tb/part3/test_helper.c /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult.v /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult_2_stage.v /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult_3_stage.v /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult_4_stage.v /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult_5_stage.v /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult_6_stage.v /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult_DG.v /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_multp.v 
+-- Compiling module fifo_out
+-- Compiling module memory_dual_port
+-- Compiling module input_mems
+-- Compiling module memory
+-- Compiling module counter
+-- Compiling module pre_accum_ff
+-- Compiling module accum_post_ff
+-- Compiling module mac_pipe
+-- Compiling module control
+-- Compiling module Conv
+-- Compiling package Conv_tb_sv_unit
+-- Compiling module Conv_tb
+-- Compiling module DW02_mult
+-- Compiling module DW02_mult_2_stage
+-- Compiling module DW02_mult_3_stage
+-- Compiling module DW02_mult_4_stage
+-- Compiling module DW02_mult_5_stage
+-- Compiling module DW02_mult_6_stage
+-- Compiling module DW02_mult_DG
+-- Compiling module DW02_multp
+
+Top level modules:
+	Conv_tb
+	DW02_mult_2_stage
+	DW02_mult_3_stage
+	DW02_mult_4_stage
+	DW02_mult_5_stage
+	DW02_mult_6_stage
+	DW02_mult_DG
+	DW02_multp
+-- Compiling DPI/PLI C file ../../tb/part3/test_helper.c
+End time: 02:32:04 on Nov 30,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 0
+Reading pref.tcl
+
+# 2023.4_3
+
+# vsim -64 -sv_seed 115702978 -c Conv_tb -do "run -all; quit" 
+# Start time: 02:32:04 on Nov 30,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility.
+# ** Note: (vopt-143) Recognized 1 FSM in module "control(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "input_mems(fast)".
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=1.
+# //  Questa Sim-64
+# //  Version 2023.4_3 linux_x86_64 Feb 17 2024
+# //
+# //  Copyright 1991-2024 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  QuestaSim and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# Loading sv_std.std
+# Loading work.Conv_tb_sv_unit(fast)
+# Loading work.Conv_tb(fast)
+# Loading work.Conv(fast)
+# Loading work.control(fast)
+# Loading work.counter(fast)
+# Loading work.counter(fast__1)
+# Loading work.input_mems(fast)
+# Loading work.memory(fast)
+# Loading work.memory(fast__1)
+# Loading work.mac_pipe(fast)
+# Loading work.pre_accum_ff(fast)
+# Loading work.accum_post_ff(fast)
+# Loading work.fifo_out(fast)
+# Loading work.memory_dual_port(fast)
+# Loading /tmp/jinchen@lab40.ece.stonybrook.edu_dpi_3516326/linux_x86_64_gcc-10.3.0/vsim_auto_compile.so
+# run -all
+# --------------------------------------------------------
+# Starting top-level simulation:       10000 tests
+# R x C:          16 x          17
+# K:               9
+# WIDTH:          24
+# ACCW:           54
+# INPUT_TVALID_PROB  = 0.100
+# OUTPUT_TREADY_PROB = 0.100
+# --------------------------------------------------------
+# Simulated       10000 tests. Detected           0 errors.
+# Your system computed       10000 Convs in    42204865 cycles
+# ** Note: $finish    : ../../tb/part3/Conv_tb.sv(414)
+#    Time: 422048946 ns  Iteration: 0  Instance: /Conv_tb
+# End time: 02:32:44 on Nov 30,2026, Elapsed time: 0:00:40
+# Errors: 0, Warnings: 1

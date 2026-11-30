@@ -76,19 +76,20 @@ module control #(
             delta_R <= 0;
             window_op <= start;
         end
-        else if (state == idle) begin
+        // stall_bar low holds the window pointers; otherwise a full FIFO steps them every cycle
+        else if (stall_bar && state == idle) begin
             next_window_addr <= 0;                  //first window is the 0th array, undetermined if it will stride right or down
             next_slice_addr <= C;                   //next slice of this window is one row down
             next_R_ptr <= S;                        //to comparte if next window will fit on the next row
             next_C_ptr <= S;                        //to compare if next window will fit on this row
             this_slice <= 0;                        //current working slice is the 0th slice
             this_array <= 0;                        //current working window is the 0th array
-            if (en && stall_bar)
+            if (en)
                 delta_R <= S*C;                         //address step of one stride down
             window_op <= start;                     //default window operation to starting window
         end
 
-        else if ((state == next_window)) begin
+        else if (stall_bar && (state == next_window)) begin
             this_slice <= next_window_addr;             //set the first address of this window
             next_slice_addr <= next_window_addr + C;    //set the next slice of this window one row down
             window_op <= next_window_op;                //remember the next_window_op 
@@ -105,7 +106,7 @@ module control #(
             end
         end 
 
-        else if ((state == this_window) && next_window_op == slice_down) begin
+        else if (stall_bar && (state == this_window) && next_window_op == slice_down) begin
             //window_op <= next_window_op;              //since window_op will return to previous state, this case we dont need to perform window_op <= next_window_op
             this_slice <= next_slice_addr;              //update this slice for next comparison
             next_slice_addr <= next_slice_addr + C;     //update the next slice to set x_next_addr
@@ -135,7 +136,10 @@ module control #(
             end
             // compute next window operation state, input to the window_op fsm
             next_window: begin
-                input_valid = 1; //input can still be sent to the MAC unit, while this is computing next address
+                // stall_bar low must not reissue this tap; the address is held
+                if (stall_bar)
+                    next_state = this_window;
+                    input_valid = 1; //input can still be sent to the MAC unit, while this is computing next address
                 // next w-window on the same row;
                 if (next_C_ptr + K <= C) begin
                     next_window_op = stride_slice;
@@ -149,30 +153,37 @@ module control #(
                     next_window_op = start;
                 end 
 
-                next_state = this_window;
+                
             end
             //evaluate current window 
             this_window: begin
-                input_valid = 1; //always increment the address until the full window is fetch for one single y to be computed
+                // stall_bar low holds this tap so the MAC does not add it again
+                if (stall_bar)
+                    input_valid = 1; //always increment the address until the full window is fetch for one single y to be computed
                 // complete the last address of the window, move to the next window
                 if (W_read_addr == K*K-1) begin
-                    y_valid = 1;                        //valid output, one convolution window computed
-                    reset_W_addr = 1;                   //reset the weight address to the start of the window
-                    if (window_op == start) begin
-                        reset_X_addr = 1;               //next X address to 0 for the new matrix
-                        memory_fetched = 1;             //matrix fetched from memory completed
-                        next_state = idle;              //ready to fetch another matrix
-                    end else begin
-                        set_X_addr = 1;                     //set the next X address to the next window with no increment
-                        X_next_addr = next_window_addr;     //next window address loaded into the X counter
-                        next_state = load_stall;            //one additional cycle to load the accumulator
+                    if (stall_bar) begin
+                        y_valid = 1;                    //valid output, one convolution window computed
+                        reset_W_addr = 1;               //reset the weight address to the start of the window
+                        if (window_op == start) begin
+                            reset_X_addr = 1;           //next X address to 0 for the new matrix
+                            memory_fetched = 1;         //matrix fetched from memory completed
+                        end else begin
+                            set_X_addr = 1;                 //set the next X address to the next window with no increment
+                            X_next_addr = next_window_addr; //next window address loaded into the X counter
+                        end
                     end
+                    if (window_op == start)
+                        next_state = idle;              //ready to fetch another matrix
+                    else
+                        next_state = load_stall;        //one additional cycle to load the accumulator
                 // complete the last address of the slice, move to the next slice of the window
                 end else if (X_read_addr == (this_slice + K - 1)) begin
                     next_window_op = slice_down;        //one cycle to update this slice, 
-                    
-                    set_X_addr = 1;                     //set the X address to the next slice with no increment
-                    X_next_addr = next_slice_addr;      //next slice addres loaded into the X counter
+                    if (stall_bar) begin
+                        set_X_addr = 1;                 //set the X address to the next slice with no increment
+                        X_next_addr = next_slice_addr;  //next slice addres loaded into the X counter
+                    end
                 end
             end
             //one cycle stall to load accumulator
