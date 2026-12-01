@@ -78,8 +78,8 @@
 \newlength{\reportparindent}
 \AtBeginDocument{\setlength{\reportparindent}{\parindent}}
 \titleformat{\section}{\Large\bfseries\global\leftskip=0pt\global\parindent=\reportparindent}{}{0pt}{}
-% Section titles already begin with Part 1, Part 2, and so on, so the contents
-% entry does not add a second number. Subsection numbers stay.
+% Part titles and question numbers are written in the heading, so the
+% contents entry does not add a second number.
 \makeatletter
 \renewcommand*\l@section[2]{%
   \ifnum \c@tocdepth >\z@
@@ -94,9 +94,34 @@
       \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
     \endgroup
   \fi}
+\renewcommand*\l@subsection[2]{%
+  \ifnum \c@tocdepth >\@ne
+    \addpenalty\@secpenalty
+    \addvspace{0.35em \@plus\p@}%
+    \begingroup
+      \parindent 1.5em \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      \leavevmode
+      \def\numberline##1{}%
+      #1\nobreak\hfil
+      \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+    \endgroup
+  \fi}
+\renewcommand*\l@subsubsection[2]{%
+  \ifnum \c@tocdepth >\tw@
+    \addpenalty\@secpenalty
+    \begingroup
+      \parindent 3.2em \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      \leavevmode
+      \def\numberline##1{}%
+      #1\nobreak\hfil
+      \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+    \endgroup
+  \fi}
 \makeatother
-\titleformat{\subsection}{\normalsize\bfseries\global\leftskip=0pt\global\parindent=\reportparindent}{\thesubsection.}{0.5em}{}
-\titleformat{\subsubsection}{\normalsize\bfseries\transparent{0.8}\global\leftskip=1.5em\global\parindent=0pt}{\thesubsubsection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\global\leftskip=0pt\global\parindent=\reportparindent}{}{0pt}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\transparent{0.8}\global\leftskip=1.5em\global\parindent=0pt}{}{0pt}{}
 \titlespacing*{\section}{0pt}{16pt}{8pt}
 \titlespacing*{\subsection}{0pt}{11pt}{4pt}
 \titlespacing*{\subsubsection}{1.5em}{7pt}{2pt}

@@ -1,63 +1,64 @@
 \contentsline {section}{\numberline {1}Part 1: Multiply Accumulate (MAC) Design}{1}{section.1}%
 \contentsline {subsection}{\numberline {1.1}Design Parameter}{1}{subsection.1.1}%
-\contentsline {subsection}{\numberline {1.2}Combinational Synthesis Results}{1}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.2}1. Unpipelined Synthesis}{1}{subsection.1.2}%
 \contentsline {subsubsection}{\numberline {1.2.1}Area}{1}{subsubsection.1.2.1}%
 \contentsline {subsubsection}{\numberline {1.2.2}Power}{2}{subsubsection.1.2.2}%
 \contentsline {subsubsection}{\numberline {1.2.3}Critical Paths}{3}{subsubsection.1.2.3}%
-\contentsline {subsection}{\numberline {1.3}Pipelined Synthesis Results}{4}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.3}2. Pipelined Synthesis}{4}{subsection.1.3}%
 \contentsline {subsubsection}{\numberline {1.3.1}Area}{4}{subsubsection.1.3.1}%
 \contentsline {subsubsection}{\numberline {1.3.2}Power}{4}{subsubsection.1.3.2}%
 \contentsline {subsubsection}{\numberline {1.3.3}Critical Paths}{5}{subsubsection.1.3.3}%
-\contentsline {subsection}{\numberline {1.4}Performance Comparison}{6}{subsection.1.4}%
-\contentsline {subsubsection}{\numberline {1.4.1}Maximum-Frequency Energy}{7}{subsubsection.1.4.1}%
-\contentsline {subsubsection}{\numberline {1.4.2}Frequency-Dependent Energy}{7}{subsubsection.1.4.2}%
-\contentsline {subsubsection}{\numberline {1.4.3}Latency and Throughput}{8}{subsubsection.1.4.3}%
-\contentsline {subsubsection}{\numberline {1.4.4}Design Trade-offs}{9}{subsubsection.1.4.4}%
-\contentsline {subsection}{\numberline {1.5}Potential for Deeper Pipelining}{9}{subsection.1.5}%
-\contentsline {subsubsection}{\numberline {1.5.1}Multiplier Pipelining}{9}{subsubsection.1.5.1}%
-\contentsline {subsubsection}{\numberline {1.5.2}Adder Pipelining}{9}{subsubsection.1.5.2}%
-\contentsline {subsection}{\numberline {1.6}Variable Parameter Synthesis Results}{9}{subsection.1.6}%
-\contentsline {subsubsection}{\numberline {1.6.1}Accumulator Width (ACCW)}{10}{subsubsection.1.6.1}%
-\contentsline {subsubsection}{\numberline {1.6.2}Numerical-Bit Width (WIDTH)}{10}{subsubsection.1.6.2}%
-\contentsline {subsubsection}{\numberline {1.6.3}Scaling Behavior}{10}{subsubsection.1.6.3}%
-\contentsline {subsubsection}{\numberline {1.6.4}Accumulator Overflow}{10}{subsubsection.1.6.4}%
+\contentsline {subsubsection}{\numberline {1.3.4}Did Pipelining Help}{6}{subsubsection.1.3.4}%
+\contentsline {subsection}{\numberline {1.4}3. Energy}{7}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}4. Energy with Frequency}{7}{subsection.1.5}%
+\contentsline {subsection}{\numberline {1.6}5. Latency and Throughput}{8}{subsection.1.6}%
+\contentsline {subsubsection}{\numberline {1.6.1}Design Trade-offs}{9}{subsubsection.1.6.1}%
+\contentsline {subsection}{\numberline {1.7}6. Deeper Pipelining}{9}{subsection.1.7}%
+\contentsline {subsubsection}{\numberline {1.7.1}Multiplier Pipelining}{9}{subsubsection.1.7.1}%
+\contentsline {subsubsection}{\numberline {1.7.2}Adder Pipelining}{9}{subsubsection.1.7.2}%
+\contentsline {subsection}{\numberline {1.8}7. Effect of \texttt {WIDTH} and \texttt {ACCW}}{9}{subsection.1.8}%
+\contentsline {subsubsection}{\numberline {1.8.1}Accumulator-bit Width (ACCW)}{10}{subsubsection.1.8.1}%
+\contentsline {subsubsection}{\numberline {1.8.2}Numerical-Bit Width (WIDTH)}{10}{subsubsection.1.8.2}%
+\contentsline {subsubsection}{\numberline {1.8.3}Scaling Behavior}{10}{subsubsection.1.8.3}%
+\contentsline {subsection}{\numberline {1.9}8. Accumulator Overflow}{11}{subsection.1.9}%
 \contentsline {section}{\numberline {2}Part 2: Input Memory Design}{11}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Module Instantiation Block}{11}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}Control Logic and Operation}{11}{subsection.2.2}%
-\contentsline {subsubsection}{\numberline {2.2.1}When the Configuration is Sampled}{11}{subsubsection.2.2.1}%
-\contentsline {subsubsection}{\numberline {2.2.2}How the Weights are Written}{12}{subsubsection.2.2.2}%
-\contentsline {subsubsection}{\numberline {2.2.3}Where the Bias is Stored}{12}{subsubsection.2.2.3}%
-\contentsline {subsubsection}{\numberline {2.2.4}Where the Image is Written}{12}{subsubsection.2.2.4}%
-\contentsline {subsubsection}{\numberline {2.2.5}When the Memories are Read}{12}{subsubsection.2.2.5}%
-\contentsline {subsection}{\numberline {2.3}Load Cycle Efficiency}{12}{subsection.2.3}%
-\contentsline {subsubsection}{\numberline {2.3.1}Perfect Efficiency Equation}{12}{subsubsection.2.3.1}%
-\contentsline {subsubsection}{\numberline {2.3.2}Simulation}{13}{subsubsection.2.3.2}%
-\contentsline {subsection}{\numberline {2.4}Synthesis Results}{13}{subsection.2.4}%
-\contentsline {section}{\numberline {3}Part 3: Convolution Design}{13}{section.3}%
-\contentsline {subsection}{\numberline {3.1}Module Instantiation Block}{14}{subsection.3.1}%
-\contentsline {subsection}{\numberline {3.2}System Architecture and Control}{14}{subsection.3.2}%
-\contentsline {subsubsection}{\numberline {3.2.1}When an Image Starts}{14}{subsubsection.3.2.1}%
-\contentsline {subsubsection}{\numberline {3.2.2}How the Next Window is Chosen}{15}{subsubsection.3.2.2}%
-\contentsline {subsubsection}{\numberline {3.2.3}Where the Remaining Inputs are Read}{15}{subsubsection.3.2.3}%
-\contentsline {subsubsection}{\numberline {3.2.4}When a Window Closes}{15}{subsubsection.3.2.4}%
-\contentsline {subsubsection}{\numberline {3.2.5}Why the Bias is Reloaded}{15}{subsubsection.3.2.5}%
-\contentsline {subsubsection}{\numberline {3.2.6}When the Output Holds a Window}{15}{subsubsection.3.2.6}%
-\contentsline {subsubsection}{\numberline {3.2.7}How the Pipeline Lines Up}{15}{subsubsection.3.2.7}%
-\contentsline {subsection}{\numberline {3.3}Convolution Cycle Equations and Bottlenecks}{15}{subsection.3.3}%
-\contentsline {subsubsection}{\numberline {3.3.1}Cycle Equation}{16}{subsubsection.3.3.1}%
-\contentsline {subsubsection}{\numberline {3.3.2}Load versus MAC}{16}{subsubsection.3.3.2}%
-\contentsline {subsection}{\numberline {3.4}Maximum Clock Frequency and Critical Paths}{16}{subsection.3.4}%
-\contentsline {subsection}{\numberline {3.5}Throughput Versus \texttt {TVALID} and \texttt {TREADY}}{17}{subsection.3.5}%
-\contentsline {subsection}{\numberline {3.6}Average Convolution Delay}{17}{subsection.3.6}%
-\contentsline {subsection}{\numberline {3.7}Energy per Convolution}{17}{subsection.3.7}%
-\contentsline {subsection}{\numberline {3.8}Area--Delay Product}{18}{subsection.3.8}%
-\contentsline {section}{\numberline {4}Part 4: Performance Optimizations}{18}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Optimization Techniques and Rationale}{18}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}Convolution Cycle Equations and Bottlenecks}{18}{subsection.4.2}%
-\contentsline {subsection}{\numberline {4.3}Maximum Clock Frequency and Critical Paths}{18}{subsection.4.3}%
-\contentsline {subsection}{\numberline {4.4}Throughput Versus \texttt {TVALID} and \texttt {TREADY}}{18}{subsection.4.4}%
-\contentsline {subsection}{\numberline {4.5}Average Convolution Delay}{18}{subsection.4.5}%
-\contentsline {subsection}{\numberline {4.6}Energy per Convolution}{18}{subsection.4.6}%
-\contentsline {subsection}{\numberline {4.7}Area--Delay Product}{18}{subsection.4.7}%
-\contentsline {subsection}{\numberline {4.8}Efficiency Versus the Part 3 Design}{18}{subsection.4.8}%
-\contentsline {section}{\numberline {5}Appendix}{18}{section.5}%
+\contentsline {subsection}{\numberline {2.1}1. How \texttt {input\_mems} Works}{12}{subsection.2.1}%
+\contentsline {subsubsection}{\numberline {2.1.1}Control Logic and Operation}{12}{subsubsection.2.1.1}%
+\contentsline {subsubsection}{\numberline {2.1.2}When the Configuration is Sampled}{12}{subsubsection.2.1.2}%
+\contentsline {subsubsection}{\numberline {2.1.3}How the Weights are Written}{12}{subsubsection.2.1.3}%
+\contentsline {subsubsection}{\numberline {2.1.4}Where the Bias is Stored}{12}{subsubsection.2.1.4}%
+\contentsline {subsubsection}{\numberline {2.1.5}Where the Image is Written}{12}{subsubsection.2.1.5}%
+\contentsline {subsubsection}{\numberline {2.1.6}When the Memories are Read}{12}{subsubsection.2.1.6}%
+\contentsline {subsection}{\numberline {2.2}2. Measured Cycles and Efficiency}{13}{subsection.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.1}Perfect Efficiency Equation}{13}{subsubsection.2.2.1}%
+\contentsline {subsubsection}{\numberline {2.2.2}Simulation}{13}{subsubsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.3}3. Cycle Count Equations}{13}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}4. Synthesis Results}{14}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Part 3: Convolution Design}{14}{section.3}%
+\contentsline {subsection}{\numberline {3.1}1. How \texttt {Conv} Works}{14}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}System Architecture and Control}{15}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}When an Image Starts}{15}{subsubsection.3.1.2}%
+\contentsline {subsubsection}{\numberline {3.1.3}How the Next Window is Chosen}{15}{subsubsection.3.1.3}%
+\contentsline {subsubsection}{\numberline {3.1.4}Where the Remaining Inputs are Read}{16}{subsubsection.3.1.4}%
+\contentsline {subsubsection}{\numberline {3.1.5}When a Window Closes}{16}{subsubsection.3.1.5}%
+\contentsline {subsubsection}{\numberline {3.1.6}Why the Bias is Reloaded}{16}{subsubsection.3.1.6}%
+\contentsline {subsubsection}{\numberline {3.1.7}When the Output Holds a Window}{16}{subsubsection.3.1.7}%
+\contentsline {subsubsection}{\numberline {3.1.8}How the Pipeline Lines Up}{16}{subsubsection.3.1.8}%
+\contentsline {subsection}{\numberline {3.2}2. Convolution Cycle Equations and Bottlenecks}{16}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Cycle Equation}{16}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}Load versus MAC}{17}{subsubsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.3}3. Maximum Clock Frequency and Critical Paths}{17}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}4. Throughput with \texttt {TVALID} and \texttt {TREADY}}{18}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}5. Average Convolution Delay}{18}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}6. Energy per Convolution}{18}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.7}7. Area--Delay Product}{19}{subsection.3.7}%
+\contentsline {section}{\numberline {4}Part 4: Performance Optimizations}{19}{section.4}%
+\contentsline {subsection}{\numberline {4.1}1. Optimization Techniques and Rationale}{19}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}2. Convolution Cycle Equations and Bottlenecks}{19}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}3. Maximum Clock Frequency and Critical Paths}{19}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}4. Throughput Versus \texttt {TVALID} and \texttt {TREADY}}{19}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}5. Average Convolution Delay}{19}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}6. Energy per Convolution}{19}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}7. Area--Delay Product}{19}{subsection.4.7}%
+\contentsline {subsection}{\numberline {4.8}8. Efficiency Versus the Part 3 Design}{19}{subsection.4.8}%
+\contentsline {section}{\numberline {5}Appendix}{19}{section.5}%

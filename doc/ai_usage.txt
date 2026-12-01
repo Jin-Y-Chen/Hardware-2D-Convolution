@@ -369,3 +369,7 @@ Date: 11/27
     Q: What is compiled first, the top module or an instantiated module? If a module is written above the top, is that compiled first? memory is instantiated inside a module the top instantiates.
 
     A: Parsing follows the file, top to bottom, so a module written above the top is parsed first. Define module memory once; it is in both Conv.sv and input_mems.sv.
+
+Date: 11/30
+    ----------------------------------------------------
+    Q: Used Ai to revise, restructure, reforamte documentatio for part 2 and 3. 
