@@ -1,8 +1,8 @@
 {
-  "note": "Edit this file. simParamsN calls genParamsN, which writes that part's params.sv. Part 1 defines WIDTHVAL, ACCWVAL, and PIPELINEDVAL. Part 2 defines WIDTHVAL, RVAL, CVAL, KVAL, TVPR, and STAGEVAL. Part 3 defines WIDTHVAL, RVAL, CVAL, KVAL, TVPR, and TRPR. vsyn writes syn.period_ns into CLK_PERIOD in syn/runsynth.tcl on CAD. vsyn TOP -period_ns min binary-searches syn.period_ns and leaves the shortest period that meets timing. clk and rst name the ports; runsynth.tcl keeps its own clock and reset names.",
+  "note": "Edit this file. simParamsN calls genParamsN, which writes that part's params.sv. Part 1 defines WIDTHVAL, ACCWVAL, and PIPELINEDVAL. Part 2 defines WIDTHVAL, RVAL, CVAL, KVAL, TVPR, and STAGEVAL. Part 3 defines WIDTHVAL, RVAL, CVAL, KVAL, TVPR, and TRPR. vsyn writes syn.period_ns into CLK_PERIOD in syn/runsynth.tcl on CAD. vsyn TOP -period_ns min binary-searches syn.period_ns and leaves the shortest period that meets timing. A saved period_ns of min does that same search. clk and rst name the ports; runsynth.tcl keeps its own clock and reset names.",
   "design": {
     "WIDTH": 24,
-    "ACCW": 54,
+    "ACCW": 48,
     "PIPELINED": 1,
     "R": 16,
     "C": 17,
@@ -10,13 +10,13 @@
   },
   "sim": {
     "seed": "115702978",
-    "TVALID_PROB": 0.1,
-    "TREADY_PROB": 0.1,
+    "TVALID_PROB": 1,
+    "TREADY_PROB": 1,
     "STAGE": 3
   },
   "syn": {
     "clk": "clk",
     "rst": "reset",
-    "period_ns": 1.56
+    "period_ns": "1.00"
   }
 }

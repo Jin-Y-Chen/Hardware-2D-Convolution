@@ -43,6 +43,16 @@ else
     if [[ ${#srcs[@]} -eq 0 ]]; then
         srcs=(../../rtl/part4/*.sv ../../tb/part4/*.sv ../../tb/part4/*.c)
     fi
+    has_tb=0
+    for f in "${srcs[@]}"; do
+        [[ "$f" == *Conv_tb.sv ]] && has_tb=1
+    done
+    if [[ $has_tb -eq 0 ]]; then
+        echo "ERROR: Conv_tb.sv is not in the files to simulate." >&2
+        echo "Questa would report: Failed to find design unit 'Conv_tb'." >&2
+        echo "Run: vsim Conv_tb Conv_mod" >&2
+        exit 1
+    fi
     if [[ -d work ]] && ! err=$(rm -rf work 2>&1); then
         if [[ "$err" == *"Device or resource busy"* ]]; then
             pkill -u "$USER" vsim >/dev/null 2>&1 || true

@@ -1,8 +1,10 @@
+// genParams3 writes these defines into sim/part3/params.sv.
+`include "../../sim/part3/params.sv"
 module Conv #(
-    parameter WIDTH = 24,
-    parameter R = 16,
-    parameter C = 17,
-    parameter K = 9,
+    parameter WIDTH = `WIDTHVAL,
+    parameter R = `RVAL,
+    parameter C = `CVAL,
+    parameter K = `KVAL,
     localparam X_ADDR_BITS = $clog2(R*C),
     localparam W_ADDR_BITS = $clog2(K*K),
     localparam MAXS = ((R > C) ? R : C) - K + 1,

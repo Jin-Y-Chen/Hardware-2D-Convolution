@@ -19,6 +19,7 @@
 \usepackage{fancyhdr}
 \usepackage{float}
 \usepackage{graphicx}
+\usepackage{pdfpages}
 \usepackage{listings}
 \usepackage{multicol}
 \usepackage{titlesec}
@@ -126,8 +127,9 @@
 \titlespacing*{\subsection}{0pt}{11pt}{4pt}
 \titlespacing*{\subsubsection}{1.5em}{7pt}{2pt}
 
+\DeclareCaptionFont{slight}{\transparent{0.8}}
 \captionsetup{
-    font=small,
+    font={small,slight},
     labelfont=bf,
     skip=4pt,
     belowskip=2pt

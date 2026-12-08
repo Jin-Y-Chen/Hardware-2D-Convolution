@@ -1,14 +1,17 @@
+// genParams3 writes these defines into sim/part4/params.sv.
+`include "../../sim/part4/params.sv"
 module Conv #(
-    parameter WIDTH = 16,
-    parameter R = 16,
-    parameter C = 17,
-    parameter K = 9,
+    parameter WIDTH = `WIDTHVAL,
+    parameter R = `RVAL,
+    parameter C = `CVAL,
+    parameter K = `KVAL,
     localparam X_ADDR_BITS = $clog2(R*C),
-    localparam W_ADDR_BITS = $clog2(K*K),
     localparam MAXS = ((R > C) ? R : C) - K + 1,
     localparam S_BITS = $clog2(MAXS+1),
     localparam ACCW = $clog2(K*K*(128'd1 << (2*WIDTH-2)) + (1<<(WIDTH-1)))+1,
-    localparam DEPTH = C - K + 1
+    localparam WIN_MAX = (R - K + 1) * (C - K + 1),
+    localparam DEPTH = (WIN_MAX > 16) ? WIN_MAX : 16,
+    localparam N = K * K
 ) (
     input clk, reset,
     // AXI-stream input. Order matches Conv_tb's positional port list.
@@ -22,131 +25,92 @@ module Conv #(
     output logic OUTPUT_TVALID,
     input OUTPUT_TREADY
 );
-    // interconnects
-    logic input_loaded, compute_finished, stall_bar;
-    logic input_valid, input_valid1, input_valid2;
-    logic y_valid, y_valid1, y_valid2, y_valid3, y_valid4;
-    logic init_acc, init_acc1, init_acc2, init_acc3;
-    logic [W_ADDR_BITS-1:0] W_read_addr;
-    logic [X_ADDR_BITS-1:0] X_read_addr;
+    logic image_go, image_start, compute_finished, input_valid, stall_bar;
+    logic [X_ADDR_BITS-1:0] X_read_addr [N];
+    logic signed [WIDTH-1:0] X_data [N];
+    logic signed [WIDTH-1:0] W_data [N];
     logic [S_BITS-1:0] S;
-    logic signed [WIDTH-1:0] B, B1, X_data, W_data, X_input0, W_input1;
-    logic [6:0] Q, Q1;
+    logic signed [WIDTH-1:0] B;
+    logic [6:0] Q;
+    logic signed [WIDTH-1:0] X_input0 [N];
+    logic signed [WIDTH-1:0] W_input1 [N];
+    logic signed [WIDTH-1:0] B1;
+    logic [6:0] Q1;
+    logic input_valid2;
     logic signed [WIDTH-1:0] out;
+    logic y_valid;
+
+    // Cycles in use are 1, 2, 3, 4, and 5. Cycle 3 holds the window before the MAC.
+    // stall_bar is the FIFO ready. Low holds the walk and every MAC register.
+    // The sums in product_array are past the FIFO, so advancing them would drop a window.
 
     //cycle 1
     control #(
         .WIDTH(WIDTH), .R(R), .C(C), .K(K)
-    ) FSM_ctrl(
-        //shared control
-        .clk(clk), .reset(reset), 
-
-        //intermediate input
-        .en(input_loaded), .stall_bar(stall_bar),
+    ) FSM_ctrl (
+        .clk(clk), .reset(reset),
+        .en(image_go), .image_start(image_start), .stall_bar(stall_bar), // control does not read en
         .S(S),
-        
-        .init_acc(init_acc),                    //initate flag 
-        .X_read_addr(X_read_addr),
-        .W_read_addr(W_read_addr),
         .input_valid(input_valid),
         .memory_fetched(compute_finished),
-        .y_valid(y_valid)                       //output to fifo flag
+        .X_read_addr(X_read_addr)
     );
 
-    //cycle 2: control register
-    always_ff @(posedge clk) begin 
-        init_acc1 <= init_acc;
-        input_valid1 <= input_valid;        //move with data read from memory to pre_accum register
-        y_valid1 <= y_valid;
-    end 
-
-    //cycle 2 : memory register
+    //cycle 2: memory presents every word of this window with the addresses above
     input_mems #(
         .WIDTH(WIDTH), .R(R), .C(C), .K(K)
     ) axis_in (
-        //shared control
         .clk(clk), .reset(reset),
-        //external input
         .AXIS_TDATA(INPUT_TDATA),
         .AXIS_TVALID(INPUT_TVALID),
         .AXIS_TUSER(INPUT_TUSER),
         .AXIS_TREADY(INPUT_TREADY),
-
-        //intermediate output 
-        .inputs_loaded(input_loaded),
-        .S(S), .B(B), .Q(Q),
+        .X_read_addr(X_read_addr),
         .X_data(X_data),
-        .W_data(W_data), 
-
-        //intermediate input
-        .compute_finished(compute_finished),
-        .X_read_addr(X_read_addr), //drive X_data
-        .W_read_addr(W_read_addr) //drive W_data
+        .W_data(W_data),
+        .S(S), .B(B), .Q(Q),
+        .image_go(image_go),
+        .image_start(image_start),
+        .compute_finished(compute_finished)
     );
 
-    //cycle 3: intermediate MEM/MAC register
-    always_ff @(posedge clk) begin //intermeidate register MEM/MAC
-        init_acc2 <= init_acc1;
-        X_input0 <= X_data;
-        W_input1 <= W_data;
-        B1 <= B;
-        Q1 <= Q;
-        input_valid2 <= input_valid1;
-        y_valid2 <= y_valid1;
+    //cycle 3: intermediate MEM/MAC register. stall_bar low keeps this window while the FIFO is full.
+    always_ff @(posedge clk) begin
+        if (reset)
+            input_valid2 <= 1'b0;
+        else if (stall_bar) begin
+            for (int window_tap = 0; window_tap < N; window_tap = window_tap + 1) begin
+                X_input0[window_tap] <= X_data[window_tap];
+                W_input1[window_tap] <= W_data[window_tap];
+            end
+            B1 <= B;                         // B1 <= B
+            Q1 <= Q;                         // Q1 <= Q
+            input_valid2 <= input_valid;     // input_valid2 <= input_valid
+        end
     end
 
-    //cycle 4: register to hold init_acc, necessary to not accumulate too fast
-    always_ff @(posedge clk) begin
-        init_acc3 <= init_acc2;  //cycle 4: inital accumulator 
-    end
-    
-    //cycle 4/m: m stage mac_pipe, where m = 3+n-1
-    mac_pipe #(
-        .WIDTH(WIDTH), .ACCW(ACCW)
+    //cycle 4: multiply the held window, then the adder tree
+    mac_array #(
+        .WIDTH(WIDTH), .K(K), .ACCW(ACCW)
     ) mac_unit (
-        //shared control
-        .clk(clk), .reset(reset),
-        //intermediate input
-        .init_acc(init_acc3), .input_valid(input_valid2), .Q(Q1), // .Q(Q1),
-        .input0(X_input0), .input1(W_input1), .init_value(B1), //.input0(X_input0), .input1(W_input1), .init_value(B1),
-        //intermediate ouput
-        .out(out)
+        .clk(clk), .reset(reset), .stall_bar(stall_bar),
+        .input0(X_input0), .input1(W_input1),
+        .init_value(B1), .Q(Q1),
+        .input_valid(input_valid2),
+        .out(out),
+        .y_valid(y_valid)
     );
 
-    logic y_valid_n8, y_valid_n7, y_valid_n6, y_valid_n5, y_valid_n4, y_valid_n3, y_valid_n2, y_valid_n1, y_valid_n;
-    //cycle m: y_valid pipe through
-    always_ff @(posedge clk) begin
-        y_valid_n8 <= y_valid2;   //n addition cycle
-        y_valid_n7 <= y_valid_n8;   //n addition cycle
-        y_valid_n6 <= y_valid_n7;   //n addition cycle
-        y_valid_n5 <= y_valid_n6;   //n addition cycle
-        y_valid_n4 <= y_valid_n5;   //n addition cycle
-        y_valid_n3 <= y_valid_n4;   //n addition cycle
-        y_valid_n2 <= y_valid_n3;   //n addition cycle
-        y_valid_n1 <= y_valid_n2;   //n addition cycle
-        y_valid_n  <= y_valid_n1;   //n addition cycle
-        y_valid3 <= y_valid_n;     //flow along pre_accum register
-        y_valid4 <= y_valid3;      //flow along post_accum register   
-    end
-
-    //cycle m+1: memory out register
+    //cycle 5: memory out register
     fifo_out #(
         .WIDTH(WIDTH), .DEPTH(DEPTH)
     ) axis_out (
-        //shared control
         .clk(clk), .reset(reset),
-        //intermediate input
         .IN_AXIS_TDATA(out),
-        .IN_AXIS_TVALID(y_valid4),          //.IN_AXIS_TVALID(y_valid4), // finished sum, aligned with out
-
-        //intermediate output
-        .IN_AXIS_TREADY(stall_bar),         // stall is asserted low or IN_AXIS_TREADY = stall_bar
-
-        //external output
+        .IN_AXIS_TVALID(y_valid),          // finished window, aligned with out
+        .IN_AXIS_TREADY(stall_bar),
         .OUT_AXIS_TDATA(OUTPUT_TDATA),
         .OUT_AXIS_TVALID(OUTPUT_TVALID),
-        //external input
         .OUT_AXIS_TREADY(OUTPUT_TREADY)
     );
-
 endmodule

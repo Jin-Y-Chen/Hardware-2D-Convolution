@@ -370,6 +370,41 @@ Date: 11/27
 
     A: Parsing follows the file, top to bottom, so a module written above the top is parsed first. Define module memory once; it is in both Conv.sv and input_mems.sv.
 
+    Q: Can you have an generate block within an generated block?
+
+    A: Yes. A generate for, if, or case can sit inside another generate. Each loop uses its own genvar, and the inner block is built once for every iteration of the outer block. A generate cannot sit inside always, a function, or a task.
+
+        genvar i, j;
+        generate
+            for (i = 0; i < K; i = i + 1) begin : row
+                for (j = 0; j < K; j = j + 1) begin : col
+                    mac_tap s(.a(x[i*K+j]), .b(w[i*K+j]), .p(prod[i*K+j]));
+                end
+            end
+        endgenerate
+
+    ---------------------------------------------------
+    Q: Does a generate for loop run at simulation time like always_ff?
+
+    A: No. generate is expanded at elaboration. The tool unrolls the loop into hardware once, before simulation or synthesis. The genvar is not a runtime counter.
+
+    ---------------------------------------------------
+    Q: Can I declare logic inside a generate for?
+
+    A: Yes. Declare signals inside the named begin/end of that iteration. Each copy gets its own instance of that logic. Do not reuse one genvar for two nested loops.
+
+    ---------------------------------------------------
+    Q: Does stall_bar need to gate the every k by k mul registers, likewise the input register
+
+    A: Yes. stall_bar low must hold the cycle-3 X/W/B/Q input register and every mul_node / product_array stage. If only control stalls, those registers still advance and that window's result is dropped.
+
+Date: 11/28
+
+    ---------------------------------------------------
+    Q: In a parallel window MAC, where does the bias go if there is no init_acc cycle?
+
+    A: Hold the bias with the window operands and add it after the product sum. That replaces the per-window init_acc cycle.
+
 Date: 11/30
     ----------------------------------------------------
-    Q: Used Ai to revise, restructure, reforamte documentatio for part 2 and 3. 
+    Q: Used Ai to revise, restructure, reforamte documentatio for part 2, 3, and 4. 

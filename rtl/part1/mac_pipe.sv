@@ -1,4 +1,3 @@
-
 module pre_accum_ff #(
     parameter WIDTH = 16,
     parameter ACCW  = 24
@@ -72,10 +71,10 @@ different behaviors at two different latencies.
 
 */
 // genParams1 writes these defines into sim/part1/params.sv.
-`include "../../sim/part1/params.sv"
+
 module mac_pipe #(
-    parameter WIDTH = `WIDTHVAL,
-    parameter ACCW  = `ACCWVAL,
+    parameter WIDTH = 12,
+    parameter ACCW  = 24,
     // parameter WIDTH = 24,
     // parameter ACCW  = 54,
     localparam signed [ACCW-1:0] MAXOUT = (1 <<< (WIDTH-1)) - 1,

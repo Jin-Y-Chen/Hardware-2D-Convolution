@@ -17,7 +17,8 @@
 # If you want to run in GUI mode, you should run with & at the end, like
 #        ./simParams3 16 16 17 9 1 1 1 &
 
-# With no source arguments, compile rtl/part4 and tb/part4.
+# With no source arguments, compile the Part 3 Conv file list and tb/part3.
+# input_mems and counter are in Part 2. mac_pipe is in Part 1.
 # Extra arguments are repo-root paths from the design.toml tables named on vsim.
 if [ $# -lt 7 ]; then
     echo "ERROR: incorrect number of parameters given."
@@ -41,7 +42,25 @@ else
         srcs+=("../../$f")
     done
     if [[ ${#srcs[@]} -eq 0 ]]; then
-        srcs=(../../rtl/part3/*.sv  ../../tb/part3/*.sv ../../tb/part3/*.c)
+        srcs=(
+            ../../rtl/part3/fifo_out.sv
+            ../../rtl/part2/input_mems.sv
+            ../../rtl/part1/mac_pipe.sv
+            ../../rtl/part3/control.sv
+            ../../rtl/part3/Conv.sv
+            ../../tb/part3/*.sv
+            ../../tb/part3/*.c
+        )
+    fi
+    has_tb=0
+    for f in "${srcs[@]}"; do
+        [[ "$f" == *Conv_tb.sv ]] && has_tb=1
+    done
+    if [[ $has_tb -eq 0 ]]; then
+        echo "ERROR: Conv_tb.sv is not in the files to simulate." >&2
+        echo "Questa would report: Failed to find design unit 'Conv_tb'." >&2
+        echo "Run: vsim Conv_tb Conv" >&2
+        exit 1
     fi
     if [[ -d work ]] && ! err=$(rm -rf work 2>&1); then
         if [[ "$err" == *"Device or resource busy"* ]]; then

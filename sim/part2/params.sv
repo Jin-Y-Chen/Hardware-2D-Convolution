@@ -1,6 +1,6 @@
-`define WIDTHVAL 10
-`define RVAL 15
-`define CVAL 13
-`define KVAL 7
-`define TVPR 1
+`define WIDTHVAL 24
+`define RVAL 9
+`define CVAL 8
+`define KVAL 4
+`define TVPR 0.1
 `define STAGEVAL 3
