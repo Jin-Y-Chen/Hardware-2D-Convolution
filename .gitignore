@@ -16,8 +16,15 @@
 # data/
 /data/
 
-# doc/
-/doc/
+# doc/ — keep only report PDF, figures, and appendix
+/doc/*
+!/doc/report/
+/doc/report/*
+!/doc/report/main.pdf
+!/doc/report/figures/
+!/doc/report/figures/**
+!/doc/report/appendix/
+!/doc/report/appendix/**
 
 # log/
 /log/
