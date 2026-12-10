@@ -10,76 +10,56 @@
 #    run QuestaSim in GUI mode
 
 # example: for WIDTH=12, R=8, C=8, K=5 with random TREADY/TVALID, simulating at the command line only, run:
-#        ./simParams3 12 8 8 5 0 0 0
-# SEED may be omitted. That form uses -sv_seed random. vsim passes sim.seed from config/param.json.
 #        ./simParams3 12 8 8 5 0 0 115702978 0
+# SEED is sim.seed from config/param.json. "random" asks Questa to pick one.
 
 # If you want to run in GUI mode, you should run with & at the end, like
-#        ./simParams3 16 16 17 9 1 1 1 &
+#        ./simParams3 16 16 17 9 1 1 115702978 1 &
 
-# With no source arguments, compile the Part 3 Conv file list and tb/part3.
-# input_mems and counter are in Part 2. mac_pipe is in Part 1.
-# Extra arguments are repo-root paths from the design.toml tables named on vsim.
-if [ $# -lt 7 ]; then
+# Compiles the Part 3 Conv file list and tb/part3.
+# input_mems is in Part 2. mac_pipe is in Part 1.
+
+if [ $# -lt 8 ]; then
     echo "ERROR: incorrect number of parameters given."
-    echo "Usage: ./simParams3 [WIDTH] [R] [C] [K] [TVALID_PROB] [TREADY_PROB] [GUI]"
-    echo "       ./simParams3 [WIDTH] [R] [C] [K] [TVALID_PROB] [TREADY_PROB] [SEED] [GUI] [sources...]"
+    echo "Usage: ./simParams3 [WIDTH] [R] [C] [K] [TVALID_PROB] [TREADY_PROB] [SEED] [GUI]"
     echo "See comments in simParams3 file for more information"
-else
-    ./genParams3 $1 $2 $3 $4 $5 $6
-    if [ $# -eq 7 ]; then
-        seed=random
-        gui=$7
-        shift 7
+    exit 1
+fi
+
+./genParams3 $1 $2 $3 $4 $5 $6
+seed=$7
+gui=$8
+
+srcs=(
+    ../../rtl/part3/fifo_out.sv
+    ../../rtl/part2/input_mems.sv
+    ../../rtl/part1/mac_pipe.sv
+    ../../rtl/part3/control.sv
+    ../../rtl/part3/Conv.sv
+    ../../tb/part3/Conv_tb.sv
+    ../../tb/part3/test_helper.c
+)
+
+# Clear the old Questa work/ library so this run starts clean. If rm fails
+# because a leftover vsim still has it open, kill that vsim and retry; if it
+# is still stuck, rename work/ aside so vlib can create a fresh one.
+if [[ -d work ]] && ! err=$(rm -rf work 2>&1); then
+    if [[ "$err" == *"Device or resource busy"* ]]; then
+        pkill -u "$USER" vsim >/dev/null 2>&1 || true
+        sleep 1
+        if ! rm -rf work 2>/dev/null; then
+            mv work "work.stale.$$" || { echo "ERROR: could not replace work/; a Questa process still has it open." >&2; exit 1; }
+        fi
     else
-        seed=$7
-        gui=$8
-        shift 8
-    fi
-    srcs=()
-    for f in "$@"; do
-        [[ "$f" == sim/*/params.sv ]] && continue
-        srcs+=("../../$f")
-    done
-    if [[ ${#srcs[@]} -eq 0 ]]; then
-        srcs=(
-            ../../rtl/part3/fifo_out.sv
-            ../../rtl/part2/input_mems.sv
-            ../../rtl/part1/mac_pipe.sv
-            ../../rtl/part3/control.sv
-            ../../rtl/part3/Conv.sv
-            ../../tb/part3/*.sv
-            ../../tb/part3/*.c
-        )
-    fi
-    has_tb=0
-    for f in "${srcs[@]}"; do
-        [[ "$f" == *Conv_tb.sv ]] && has_tb=1
-    done
-    if [[ $has_tb -eq 0 ]]; then
-        echo "ERROR: Conv_tb.sv is not in the files to simulate." >&2
-        echo "Questa would report: Failed to find design unit 'Conv_tb'." >&2
-        echo "Run: vsim Conv_tb Conv" >&2
+        printf '%s\n' "$err" >&2
         exit 1
     fi
-    if [[ -d work ]] && ! err=$(rm -rf work 2>&1); then
-        if [[ "$err" == *"Device or resource busy"* ]]; then
-            pkill -u "$USER" vsim >/dev/null 2>&1 || true
-            sleep 1
-            if ! rm -rf work 2>/dev/null; then
-                mv work "work.stale.$$" || { echo "ERROR: could not replace work/; a Questa process still has it open." >&2; exit 1; }
-            fi
-        else
-            printf '%s\n' "$err" >&2
-            exit 1
-        fi
-    fi
-    vlib work || exit 1
-    vlog -64 +acc params.sv "${srcs[@]}" \
-        /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult*.v || exit 1
-    if [[ $gui -eq 0 ]]; then
-        vsim -64 -sv_seed "$seed" -c Conv_tb -do "run -all; quit"
-    else
-        vsim -64 -sv_seed "$seed" Conv_tb
-    fi
+fi
+vlib work || exit 1
+vlog -64 +acc params.sv "${srcs[@]}" \
+    /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult*.v || exit 1
+if [[ $gui -eq 0 ]]; then
+    vsim -64 -sv_seed "$seed" -c Conv_tb -do "run -all; quit"
+else
+    vsim -64 -sv_seed "$seed" Conv_tb
 fi

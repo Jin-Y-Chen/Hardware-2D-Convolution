@@ -4,52 +4,66 @@
 # usage: ./simParams1 [WIDTH] [ACCW] [PIPELINED] [SEED] [GUI]
 #      - WIDTH is the bitwidth of the MAC inputs and of the MAC output
 #        (2 <= WIDTH < 32)
-#      - ACCW is the bitwidth of the MAC's accumulator
+#      - ACCW is the bitwidth of the MAC's accumulato
 #        (ACCW must be >= 2*WIDTH and <= 80)
+#      - PIPELINED 1 compiles mac_pipe only (default for remote vsim).
+#        PIPELINED 0 compiles mac only.
 #    GUI 0 runs in the console. GUI 1 opens QuestaSim.
-# example:
+# example (mac_pipe):
+#        ./simParams1 8 24 1 115702978 0
+# example (mac):
 #        ./simParams1 8 24 0 115702978 0
 # GUI example (background it):
-#        ./simParams1 8 24 0 115702978 1 &
-
-# Extra arguments are repo-root paths from the design.toml tables named on vsim.
+#        ./simParams1 8 24 1 115702978 1 &
 # SEED is sim.seed from config/param.json. "random" asks Questa to pick one.
+# Remote: vsim mac_tb mac_pipe  (default)  or  vsim mac_tb mac
+
 if [ $# -lt 5 ]; then
     echo "ERROR: incorrect number of parameters given."
-    echo "Usage: ./simParams1 [WIDTH] [ACCW] [PIPELINED] [SEED] [GUI] [sources...]"
+    echo "Usage: ./simParams1 [WIDTH] [ACCW] [PIPELINED] [SEED] [GUI]"
     echo "See comments in simParams1 file for more information"
+    exit 1
+fi
+
+./genParams1 $1 $2 $3
+seed=$4
+gui=$5
+pipe=$3
+
+if [[ "$pipe" == 1 ]]; then
+    srcs=(
+        ../../rtl/part1/mac_pipe.sv
+        ../../tb/part1/mac_tb.sv
+        ../../tb/part1/mac_tb.c
+    )
+elif [[ "$pipe" == 0 ]]; then
+    srcs=(
+        ../../rtl/part1/mac.sv
+        ../../tb/part1/mac_tb.sv
+        ../../tb/part1/mac_tb.c
+    )
 else
-    ./genParams1 $1 $2 $3
-    seed=$4
-    gui=$5
-    shift 5
-    srcs=()
-    defines=()
-    for f in "$@"; do
-        [[ "$f" == sim/*/params.sv ]] && continue
-        srcs+=("../../$f")
-        # mac_pipe_mod's file is rtl/part4/mac_pipe.sv. The module inside it is mac_pipe.
-        [[ "$f" == rtl/part4/mac_pipe.sv ]] && defines=(+define+MAC_PIPE_MOD)
-    done
-    if [[ -d work ]] && ! err=$(rm -rf work 2>&1); then
-        if [[ "$err" == *"Device or resource busy"* ]]; then
-            pkill -u "$USER" vsim >/dev/null 2>&1 || true
-            sleep 1
-            if ! rm -rf work 2>/dev/null; then
-                mv work "work.stale.$$" || { echo "ERROR: could not replace work/; a Questa process still has it open." >&2; exit 1; }
-            fi
-        else
-            printf '%s\n' "$err" >&2
-            exit 1
+    echo "ERROR: PIPELINED must be 0 (mac) or 1 (mac_pipe)." >&2
+    exit 1
+fi
+
+if [[ -d work ]] && ! err=$(rm -rf work 2>&1); then
+    if [[ "$err" == *"Device or resource busy"* ]]; then
+        pkill -u "$USER" vsim >/dev/null 2>&1 || true
+        sleep 1
+        if ! rm -rf work 2>/dev/null; then
+            mv work "work.stale.$$" || { echo "ERROR: could not replace work/; a Questa process still has it open." >&2; exit 1; }
         fi
-    fi
-    vlib work || exit 1
-    # shellcheck disable=SC2086
-    vlog -64 +acc "${defines[@]}" params.sv "${srcs[@]}" \
-        /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult*.v || exit 1
-    if [[ $gui -eq 0 ]]; then
-        vsim -64 -sv_seed "$seed" -c mac_tb -do "run -all; quit"
     else
-        vsim -64 -sv_seed "$seed" mac_tb
+        printf '%s\n' "$err" >&2
+        exit 1
     fi
+fi
+vlib work || exit 1
+vlog -64 +acc params.sv "${srcs[@]}" \
+    /home/home4/pmilder/ese507/synthesis/sim_ver/DW02_mult*.v || exit 1
+if [[ $gui -eq 0 ]]; then
+    vsim -64 -sv_seed "$seed" -c mac_tb -do "run -all; quit"
+else
+    vsim -64 -sv_seed "$seed" mac_tb
 fi

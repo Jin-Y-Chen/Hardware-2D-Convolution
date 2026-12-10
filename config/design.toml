@@ -14,10 +14,11 @@ files = [
     "rtl/part1/mac_pipe.sv"
 ]
 
+# Alias of mac_pipe for older vsim commands. Part 4 mac_pipe.sv is mac_array, not a Part 1 drop-in.
 [mac_pipe_mod]
 files = [
-    "sim/part1/params.sv", 
-    "rtl/part4/mac_pipe.sv"
+    "sim/part1/params.sv",
+    "rtl/part1/mac_pipe.sv"
 ]
 
 [mac_tb]

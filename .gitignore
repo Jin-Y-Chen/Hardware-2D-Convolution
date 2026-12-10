@@ -32,8 +32,8 @@
 # scr/
 /scr/
 
-# rtl/, tb/, sim/, syn/
-# Names link's rsync skips inside those trees.
+# BEGIN SYNC_IGNORE
+# CAD / EDA junk: not pushed to GitHub; link also rsync-excludes these.
 work/
 work_synth/
 *.wlf
@@ -53,7 +53,7 @@ _info
 _vmake
 _lib*
 .nfs*
-*.do
+#*.do
 xcelium.d/
 INCA_libs/
 .simvision/
@@ -66,3 +66,9 @@ irun.log
 irun.history
 irun.key
 *.svwf
+*.svwf.save
+simvision*.diag
+params.sv
+param.sv
+runsynth.live.tcl
+# END SYNC_IGNORE

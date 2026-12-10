@@ -10,3 +10,5 @@ sim/part2/genParams2 text eol=lf
 sim/part2/simParams2 text eol=lf
 sim/part3/genParams3 text eol=lf
 sim/part3/simParams3 text eol=lf
+sim/part4/genParams3 text eol=lf
+sim/part4/simParams4 text eol=lf
