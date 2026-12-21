@@ -1,0 +1,36 @@
+#!/usr/bin/bash
+
+# Script to compile and run tb/uvm/sequence_test.sv in QuestaSim.
+# Usage: ./simSequenceTest [SEED] [GUI]
+#   SEED defaults to "random"
+#   GUI  defaults to 0 (CLI); set 1 for QuestaSim GUI mode
+
+seed="${1:-random}"
+gui="${2:-0}"
+
+srcs=(
+    ../../tb/uvm/sequence_test.sv
+)
+
+# Clear the old Questa work/ library so this run starts clean.
+if [[ -d work ]] && ! err=$(rm -rf work 2>&1); then
+    if [[ "$err" == *"Device or resource busy"* ]]; then
+        pkill -u "$USER" vsim >/dev/null 2>&1 || true
+        sleep 1
+        if ! rm -rf work 2>/dev/null; then
+            mv work "work.stale.$$" || { echo "ERROR: could not replace work/; a Questa process still has it open." >&2; exit 1; }
+        fi
+    else
+        printf '%s\n' "$err" >&2
+        exit 1
+    fi
+fi
+
+vlib work || exit 1
+vlog -64 -sv +acc "${srcs[@]}" || exit 1
+
+if [[ $gui -eq 0 ]]; then
+    vsim -64 -sv_seed "$seed" -c sequence_item_tb -do "run -all; quit"
+else
+    vsim -64 -sv_seed "$seed" sequence_item_tb
+fi

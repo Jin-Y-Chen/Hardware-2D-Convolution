@@ -203,3 +203,5 @@ module mac_array #(
             out = signed'((sum_reg >>> shift_reg)); // shift by Q, then keep the WIDTH-bit result
     end
 endmodule
+
+//https://stackoverflow.com/questions/14467617/verilog-generic-adder-tree
