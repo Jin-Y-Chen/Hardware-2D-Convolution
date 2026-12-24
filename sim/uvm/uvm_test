@@ -9,7 +9,7 @@ seed="${1:-random}"
 gui="${2:-0}"
 
 srcs=(
-    ../../tb/uvm/sequence_test.sv
+    ../../tb/uvm/uvm_test.sv
 )
 
 # Clear the old Questa work/ library so this run starts clean.

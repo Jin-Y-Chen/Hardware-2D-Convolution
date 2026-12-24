@@ -1,0 +1,41 @@
+/*
+//configuration database provide access to a centralized databse,
+//specific information can be stored and receieved .config_db can contain type: scalar objects, class handles, queues, list
+//The database has both a name table and a type table and each resource is entered into both and the database is globally accessible.
+
+/*
+void uvm_config_db#(type T = int)::set(uvm_component cntxt, string insta_name, string field_name, T vlaue);
+
+    T is the type of element being configured 
+    cntxt : the hierarachical starting point of where the database entry is accessible
+    inst_name : a hierarchical path that limits the accessibility of the database entry 
+
+    example:
+
+    top.eve.agent.monitor
+    top. * -all of the scopes whose top-level component is top
+    top.env.*.monitor -all of the scopes in env that end in the monitor;
+
+    field_name : the label used as a looup for the database entry 
+    value : the value to be stored in the databased 
+
+uvm_config_db set method:
+
+protocol intf(clk, reset); //create static interface instance named type protocol for UVM access to clk and reset
+
+uvm_config_db#(virtual protocol)::set(null, "*", "clk_reset", intf);   //set method
+
+    null context-free, root-level setting
+    "*" makes configuration value globally available for UVM components to retrieve 
+
+
+uvm_config_db get method:
+
+bit uvm_config_db#(type T=int)::get(uvm_component cntxt, string inst_name, string field_name, ref T value);
+
+    ref : pass by reference, allows access and modify the original variable passed by the caller, instead of receiving a copy
+
+The method returns 1 if it is successful and 0 if there is no such resource of this type in the database.
+
+*/
+

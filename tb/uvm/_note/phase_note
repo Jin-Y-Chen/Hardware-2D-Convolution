@@ -1,0 +1,48 @@
+
+/*
+UVM phasses : synchronizing mechanism for the environment
+
+phasses are represented by callback methods, a set of predefined phases and corresponding callbacks are provided in uvm_component
+
+The method can be either a function or task.
+
+Any class derviing from uvm_componen may implment any or all of these callbacks, which are executed in a particular order
+
+    1. build phases: execute in zero simulation time
+    (build -> connect -> end of simulation) 
+
+
+    
+    2. run-time phases: execute from the start of simulatio till the end of simulation
+    run {reset, config, main, shutdown} //each has an pre- and post- variatation 
+
+    pre_reset       - starts at the same time as the run phase; handles activities required before reset, such as waiting for power-good
+    reset           - handles DUT or interface-specific reset behavior and initializes interfaces to their default state
+    post_reset      - handles activities required immediately after reset
+    pre_configure   - prepares the DUT for configuration after reset is completed
+    configure       - programs the DUT and testbench memories to prepare for the test case
+    post_configure  - waits for configuration effects to propagate through the DUT and for the DUT to become ready for stimulus
+    pre_main        - ensures all required components are ready to generate stimulus
+    main            - generates and applies test-case stimulus to the DUT; completes when stimulus is exhausted or a timeout occurs
+    post_main       - handles finalization activities following the main phase
+    pre_shutdown    - provides a buffer for any DUT stimulus required before shutdown
+    shutdown        - waits for stimulus effects to propagate through the DUT and for resulting data to drain
+    post_shutdown   - performs final activities before exiting the active simulation phases
+    
+    3. clean up phases: results of  the testcase are collected an reported 
+    (extract -> check -> report) 
+
+
+    phases Description: 
+
+    build               - used to construct the testbench components (top-down)
+    connect             - used to connect TLM ports of components (bottom-up)
+    end_of_elaboration  - used to make final adjustments to the testbench structure, configuration, and connectivity (bottom-up)
+    start_of_simulation - used to print testbench topology or configuration information (bottom-up)
+    run                 - used for stimulus generation, driving, monitoring, and checking (parallel)
+    extract             - used to retrieve and process information from scoreboards and functional coverage monitors
+    check               - used to verify DUT behavior and identify errors
+    report              - used to display simulation results or write them to a file
+    final               - used to complete outstanding actions after simulation
+
+*/
