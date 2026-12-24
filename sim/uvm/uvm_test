@@ -9,7 +9,7 @@ seed="${1:-random}"
 gui="${2:-0}"
 
 srcs=(
-    ../../tb/uvm/uvm_test.sv
+    ../../rtl/part1/mac_pipe.sv
 )
 
 # Clear the old Questa work/ library so this run starts clean.
@@ -30,7 +30,7 @@ vlib work || exit 1
 vlog -64 -sv +acc "${srcs[@]}" || exit 1
 
 if [[ $gui -eq 0 ]]; then
-    vsim -64 -sv_seed "$seed" -c sequence_item_tb -do "run -all; quit"
+    vsim -64 -sv_seed "$seed" -c ../../tb/uvm/uvm_test -do "run -all; quit"
 else
-    vsim -64 -sv_seed "$seed" sequence_item_tb
+    vsim -64 -sv_seed "$seed" ../../tb/uvm/uvm_test
 fi
